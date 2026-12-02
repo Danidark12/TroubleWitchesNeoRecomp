@@ -1,0 +1,114 @@
+METUTO_001	Primeiro, vamos aprender a atirar.
+METUTO_002	Atire com o "Botão de Tiro".
+METUTO_003	Segure para atirar sem parar.\nPerfeito quando os inimigos te cercam!
+METUTO_004	Derrote inimigos e ganhe dinheiro!\nJunte e economize.
+METUTO_005	Solte o "Botão de Tiro" por um\ninstante para recolher o dinheiro.
+METUTO_006	Segure para atirar sem parar!\nPerfeito quando os inimigos te cercam.
+METUTO_007	Agora, vamos ver a Barreira Mágica.
+METUTO_008	Aperte o "Botão da Barreira Mágica"\npara abri-la. Cuidado, ela gasta MP.
+METUTO_009	Aperte de novo para fechá-la.\nO MP se recupera sozinho.
+METUTO_010	A Barreira Mágica deixa os tiros\ninimigos mais lentos.
+METUTO_011	Quando os tiros ficarem vermelhos, derrote\no inimigo que os disparou e esses tiros\nvermelhos viram dinheiro!
+METUTO_012	Os tiros dos inimigos que fugiram ficam\namarelos. Use a Barreira Mágica para\ntransformar os tiros amarelos em dinheiro!
+METUTO_013	Abra a Barreira Mágica com o\n"Botão da Barreira Mágica". Aperte de\nnovo para fechar.
+METUTO_014	Quando o MP baixar, feche a\nBarreira Mágica para recuperá-lo.
+METUTO_015	Quando os tiros inimigos tocam a Barreira\nMágica, eles ficam vermelhos e mais lentos.
+METUTO_016	Quando os tiros ficarem vermelhos, derrote\no inimigo que os disparou e esses tiros\nvermelhos viram dinheiro!
+METUTO_017	Os tiros dos inimigos que fugiram ficam\namarelos. Use a Barreira Mágica para\ntransformar os tiros amarelos em dinheiro!
+METUTO_018	A Barreira Mágica não funciona contra\nalguns tiros, como os azuis e os espinhosos.
+METUTO_019	Agora, vamos falar da Loja.
+METUTO_020	Com dinheiro, você pode comprar itens\nna Loja! Procure o balão de ar\nquente em forma de abóbora!
+METUTO_021	Entre no balão em forma de abóbora\npara comprar itens! Tem muitas cartas\núteis para escolher!
+METUTO_022	Agora, vamos ver as cartas.
+METUTO_023	Aperte o botão "Usar Carta" para\nusar as cartas que você comprou.
+METUTO_024	As cartas dão tiros especiais!\nCada carta dispara tiros diferentes.
+METUTO_025	Quando uma carta derrota um inimigo,\nele vira uma Moeda Estrela! Juntar\nMoedas Estrela aumenta sua pontuação!
+METUTO_026	Se você for atingida usando uma carta,\ntodos os tiros inimigos desaparecem!
+METUTO_027	Mas você perde a carta.
+METUTO_028	As cartas soltam ondas que destroem os\ntiros inimigos. Ótimo em apuros!
+METUTO_029	Use uma carta para fazer muitos pontos\nquando estiver cercada de inimigos!
+METUTO_030	Entendeu tudo? Então, que comece a aventura!
+ENDTEXT_PC01_01	Aru|Você conseguiu, finalmente!\nInacreditável. Ainda estou tremendo!
+ENDTEXT_PC01_02	Pril|Sim! Eu também!
+ENDTEXT_PC01_03	Draupnir|N-Nem a minha grande magia faz efeito!\nQ-Quem é você?!
+ENDTEXT_PC01_04	Pril|Eu sou Pril Patowle! A filha de Arlia!\nChegou a hora de você sumir!
+ENDTEXT_PC01_05	Draupnir|Não acredito! Você é filha da Arlia?!\nG... G... GWAAAAA...
+ENDTEXT_PC01_06	Depois, Pril entregou o anel dourado ao\nrei, são e salvo.
+ENDTEXT_PC01_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da jovem\naprendiz de bruxa.
+ENDTEXT_PC01_08	Livre do feitiço do mal, Amalgam pediu\ndesculpas às filhas e deu um abraço\napertado em Pril.
+ENDTEXT_PC01_09	"Você é uma bruxa de verdade, cheia de\ncompaixão e coragem. Continue fazendo\nas pessoas felizes..."
+ENDTEXT_PC01_10	Pril virou uma bruxa tão respeitada\nque o nome dela está nos livros escolares.
+ENDTEXT_PC01_11	Mesmo assim, ela não conseguia deixar de\nficar sem graça ao se ver no livro ao lado\nde Aru, o gato preto.
+ENDTEXT_PC01_12	Fim
+ENDTEXT_PC02_01	Draupnir|Im... Impossível!!\nE-Eu perdi para uma cantora de bar!!
+ENDTEXT_PC02_02	Spool|Ei, ela não é cantora de bar. Ela é a\nLady Aqua, uma superestrela e o orgulho\nde Tio Ferris!
+ENDTEXT_PC02_03	Aqua|Isso mesmo!\nVeja do que uma bruxa genial E ídolo\npop é capaz!
+ENDTEXT_PC02_04	Aqua|Agora vou ser famosa para sempre!\nO seu show foi cancelado.\nAgora sai do palco!!
+ENDTEXT_PC02_05	Draupnir|G, G, GWAAAAAAA...
+ENDTEXT_PC02_06	Depois, Lady Aqua entregou o anel dourado\nao rei, são e salvo.
+ENDTEXT_PC02_07	Isso mesmo. A paz voltou a Eihemland\ngraças a uma grande apresentação do\nídolo pop do fundo do mar.
+ENDTEXT_PC02_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e disse isto\npara Lady Aqua:
+ENDTEXT_PC02_09	"Não sei o que é um ídolo, mas sei que\no mundo precisa de alguém como você..."
+ENDTEXT_PC02_10	Lady Aqua virou uma superestrela tão\ngrande que o nome dela está nos livros.
+ENDTEXT_PC02_11	Já o Spool adorou aparecer na figura\ndo livro como mordomo da Lady Aqua.
+ENDTEXT_PC02_12	Fim
+ENDTEXT_PC03_01	Valorie|Rá! Quem se arrependeu agora, hein?!\nVocê estava MUITO enganado achando\nque podia me derrotar!
+ENDTEXT_PC03_02	Valorie|Agora some daqui!
+ENDTEXT_PC03_03	Draupnir|NÃÃÃO!! GWAAAAA...
+ENDTEXT_PC03_04	Minsk|Esplêndido, minha senhora!
+ENDTEXT_PC03_05	Valorie|Ha ha ha! Agora estou ótima!\nCerto, porquinho. Vamos para casa\nfazer uma surpresa pro papai!
+ENDTEXT_PC03_06	Depois, Valorie entregou o anel dourado\nao rei, são e salvo.
+ENDTEXT_PC03_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da bruxa que veio\ndo céu infinito.
+ENDTEXT_PC03_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e segurou\na mão de Valorie.
+ENDTEXT_PC03_09	"Você me ensinou como é importante\nacreditar em si mesma. Obrigada..."
+ENDTEXT_PC03_10	Valorie virou uma bruxa tão respeitada\nque apareceu até nos livros escolares.
+ENDTEXT_PC03_11	Mas, como Valorie voltou correndo\npara casa, ela nem ficou sabendo\ndessa grande conquista...
+ENDTEXT_PC03_12	Fim
+ENDTEXT_PC05_01	Draupnir|GRRRRRRR!\nPerdi para a tribo das fadas!
+ENDTEXT_PC05_02	Symphony|Agora devolve a minha coroa,\nseu ladrão imundo!!
+ENDTEXT_PC05_03	Draupnir|S-Sua pirralha... Eu não sou ladrão!\nEu nunca...
+ENDTEXT_PC05_04	Symphony|É sim! Ladrão!\nDevolve! Me dá, me dá, me dá...
+ENDTEXT_PC05_05	Draupnir|Não sei do que você está falando!\nG-G-GWAAAAA...
+ENDTEXT_PC05_06	Depois, Symphony entregou o anel dourado\nao rei, são e salvo.
+ENDTEXT_PC05_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da bruxa que veio\nda terra das fadas.
+ENDTEXT_PC05_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e olhou\npara Symphony.
+ENDTEXT_PC05_09	"Hi hi hi. Dizem que a coroa sempre\nbrilha na cabeça de quem é justo.\nÉ verdade mesmo..."
+ENDTEXT_PC05_10	Por causa de um mal-entendido inocente,\nSymphony viveu a aventura da sua vida\ne virou uma bruxa famosa que aparece\nnos livros escolares.
+ENDTEXT_PC05_11	A terra das fadas não tinha escolas\npara usar o livro dela, mas, mesmo\nassim, ela ficou contente.
+ENDTEXT_PC05_12	Fim
+ENDTEXT_PC06_01	Louie|RÁ! Eu consegui! E agora, gostou?!
+ENDTEXT_PC06_02	Draupnir|Como eu pude perder para alguém tão\ncega de ganância? Não acredito!!
+ENDTEXT_PC06_03	Louie|Limpa esses ouvidos e escuta bem!\nBwa ha ha ha ha!
+ENDTEXT_PC06_04	Draupnir|UGHHH! GRRRR! AHHHHH!\nGWA BWA DWA! GGGGGG...
+ENDTEXT_PC06_05	Louie|Some daqui de uma vez!
+ENDTEXT_PC06_06	Depois, Louie vendeu o anel dourado ao\nrei por um preço absurdo.
+ENDTEXT_PC06_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da bruxa\ngananciosa.
+ENDTEXT_PC06_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e... recebeu\numa pilha de contas da Louie.
+ENDTEXT_PC06_09	"Então, para você, a vida se mede em\ndinheiro? Muito bem. Mas você me devolveu\nalgo que o dinheiro não compra..."
+ENDTEXT_PC06_10	Mesmo virando uma bruxa tão respeitada,\naté nos livros escolares, ela continua\ntrabalhando duro como sempre\npara ganhar dinheiro.
+ENDTEXT_PC06_11	Louie talvez seja a bruxa mais\ntrabalhadora do mundo.
+ENDTEXT_PC06_12	Fim
+ENDTEXT_PC07_01	Draupnir|E... Eu estou sumindo! Impossível!
+ENDTEXT_PC07_02	Conan|Mwa ha ha ha! Os deuses das trevas\nse alegram com a sua desgraça!
+ENDTEXT_PC07_03	Conan|Descanse em... Não, sofra no\nmundo dos mortos!
+ENDTEXT_PC07_04	Draupnir|N-Não, não! Não posso voltar às trevas!\nNÃÃÃÃÃÃÃÃÃO!!
+ENDTEXT_PC07_05	Papa|V-V-Você serve mesmo aos deuses?!
+ENDTEXT_PC07_06	Depois, Conan entregou o anel dourado\nao rei, são e salvo.
+ENDTEXT_PC07_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da clériga\npagã.
+ENDTEXT_PC07_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e disse isto\npara Conan:
+ENDTEXT_PC07_09	"Obrigada por me salvar. Mas você está\npossuída por algo ainda pior que\no Draupnir!"
+ENDTEXT_PC07_10	Claro, Conan ficou furiosa. Mas, graças\nà fama nos livros escolares, a seita dela\nficou muito popular.
+ENDTEXT_PC07_11	E a clériga misteriosa que salvou\nEihemland voltou a fazer orações\nestranhas aos deuses.
+ENDTEXT_PC07_12	Fim
+ENDTEXT_PC08_01	Lyla|Ah, não! Será que eu exagerei?\nE-Eu sempre acabo assim!
+ENDTEXT_PC08_02	Sasha|Nada disso! Ele merece sofrer!
+ENDTEXT_PC08_03	Draupnir|S-São vocês de novo! As descendentes\nde Arcturus! Vocês me prenderam nas trevas!
+ENDTEXT_PC08_04	Lyla|Não, não, não! Eu só vim procurar\nalguém! Reclame com o meu pai!\nJá estou indo!
+ENDTEXT_PC08_05	Draupnir|G... G... GWAAAAA...
+ENDTEXT_PC08_06	Depois, Lyla entregou o anel dourado\nao rei, são e salvo.
+ENDTEXT_PC08_07	Isso mesmo. A paz voltou a Eihemland\ngraças ao heroísmo da pequena bruxa\ntímida.
+ENDTEXT_PC08_08	Livre do feitiço do mal, Amalgam abraçou\nas filhas, que choravam, e disse isto\npara Lyla:
+ENDTEXT_PC08_09	"Descendente de Arcturus. Acredito que\no herói que você procurava não é outro\nsenão o herói dentro de você."
+ENDTEXT_PC08_10	Lyla ficava sem graça com a ideia de\nser vista como heroína, mas a verdade\né que as jovens aprendizes de bruxa\nqueriam ser como ela.
+ENDTEXT_PC08_11	Com o tempo, Lyla superou a timidez e\naprendeu a ter orgulho de ser um\nexemplo para as jovens bruxas.
+ENDTEXT_PC08_12	Fim

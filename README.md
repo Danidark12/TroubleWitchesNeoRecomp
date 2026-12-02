@@ -84,7 +84,7 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 - The full game is unlocked (no trial mode), and the **Luca DLC** works.
 - **Achievements work offline:** they unlock with a pop-up, are saved with your game, and the game's ACHIEVEMENTS menu (or **F6**) lists them in the menu language.
 - No storage or sign-in questions: saves always go to the `user` folder of the game.
-- **Brazilian Portuguese translation** included and official: story, shop, items, system messages and menu descriptions. It is picked automatically on a Portuguese Windows, and any language can be chosen in the menu.
+- **Brazilian Portuguese translation** included and official: story, shop, items, system messages and menu descriptions, in Arrange 360 Mode and in Original Mode (shop, tutorial and endings). It is picked automatically on a Portuguese Windows, and any language can be chosen in the menu.
 
 **Mods**
 - One click extracts all 7,701 game textures as PNG.
@@ -120,7 +120,7 @@ These problems happen with the game on emulators (such as Xenia). This version f
 - **Every texture in HD at the same time:** the game has only 480 MB of memory, like the Xbox 360, and an HD texture takes 4 times more. See below.
 - **Other operating systems:** only Windows x64 is supported for now.
 
-**Known limitations of the translation:** a few images are still in English in Brazilian Portuguese (the names of the menu items, such as ARRANGE 360 MODE, and the Original Mode shop).
+**Known limitations of the translation:** a few images are still in English in Brazilian Portuguese: the names of the menu items (such as ARRANGE 360 MODE), card and stage titles, and the character descriptions on the select screens.
 
 ---
 
