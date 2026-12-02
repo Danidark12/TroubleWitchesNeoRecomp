@@ -8,7 +8,13 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 
 > **No game files are included.** You need your own copy of the game in the Xbox 360 GOD/STFS format, and of the DLC if you want Luca. The installer recompiles the game **on your PC** from your files; nothing is downloaded from or uploaded to anywhere.
 
+<p align="center">
+  <img src="docs/screenshots/gameplay.jpg" width="49%" alt="Stage 1 gameplay">
+  <img src="docs/screenshots/title.jpg" width="49%" alt="Arrange 360 Mode title menu">
+</p>
+
 - [Installing](#installing)
+- [Screenshots](#screenshots)
 - [Improvements over the Xbox 360 version](#improvements-over-the-xbox-360-version)
 - [Fixes for problems found on emulators](#fixes-for-problems-found-on-emulators)
 - [What works, and what is not possible](#what-works-and-what-is-not-possible)
@@ -41,6 +47,19 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 Brazilian Portuguese, the options menu, its font and the controller database come ready in the zip: nothing else is downloaded or unpacked during the install.
 
 If something goes wrong, `install_log.txt` in the game folder tells what happened. You can run `INSTALL.bat` again at any time (for example to add the DLC later); your saves are never touched.
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Stage 1](docs/screenshots/gameplay.jpg) | ![Main menu](docs/screenshots/main-menu.jpg) |
+| Stage 1 at 1080p | Main menu |
+| ![Story Mode in Brazilian Portuguese](docs/screenshots/story-ptbr.jpg) | ![Shop in Brazilian Portuguese](docs/screenshots/shop.jpg) |
+| Story Mode with the included Brazilian Portuguese translation | The shop, also translated |
+| ![Options menu](docs/screenshots/options-menu.jpg) | ![Arrange 360 Mode](docs/screenshots/title.jpg) |
+| The options menu / launcher (F1 or L3 + R3) | Arrange 360 Mode |
 
 ---
 
