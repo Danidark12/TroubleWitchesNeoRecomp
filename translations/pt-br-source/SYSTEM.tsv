@@ -1,0 +1,105 @@
+WWINE001	Você não entrou no seu perfil de jogador. Não é possível iniciar o jogo sem entrar. Deseja iniciar mesmo assim?
+WWINE002	Verificando o conteúdo baixado...
+WWINE003	O jogo será salvo.\nOK?
+WWINE004	O jogo será encerrado e você voltará ao título. Todos os dados não salvos serão perdidos. OK?
+WWINE005	Se reiniciar o jogo, não será possível salvar replays nem o placar. OK?
+WWINE006	Tentar de novo.\nO progresso desta partida será perdido. OK?
+WWINE007	Verificando os dados de replay. Não desligue o console nem remova dispositivos de armazenamento.
+WWINE008	Ver dados de replay.\nOK?
+WWINE009	Não foi possível jogar o modo enjoo.\nVocê ainda não o desbloqueou.
+WWINE010	Não foi possível abrir a personagem.\nVocê ainda não a desbloqueou.
+WWINE011	Não é possível jogar.\nVocê ainda não desbloqueou esta personagem.
+WWINE012	Apagar dados de replay.\nOK?
+WWINE013	Apagando dados de replay. Não desligue o console nem remova dispositivos de armazenamento.
+WWINE014	Conectando. Aguarde um momento, por favor.
+WWINE015	Salvando a pontuação...
+WWINE016	Enviar dados de replay.\nOK?
+WWINE017	Enviando dados de replay. Aguarde um momento, por favor.
+WWINE018	Salvar dados de replay.\nOK?
+WWINE019	Substituir os dados salvos.\nOK?
+WWINE020	Salvar o jogo. OK?
+WWINE021	Cancelar o salvamento.\nOK?
+WWINE022	Salvando conteúdo. Não desligue o console.
+WWINE023	Acessar o placar.\nOK?
+WWINE024	Baixar dados de replay.\nOK?
+WWINE025	Baixando dados de replay. Aguarde um momento, por favor.
+WWINE026	Se mudar VIDA ou Dificuldade, o desbloqueio de Conquistas e o placar não serão salvos. OK?
+WWINE027	Procurando sala...
+WWINE028	Nenhuma partida encontrada.\nDeseja procurar de novo?
+WWINE029	Nenhuma sala encontrada. Mude os parâmetros de busca ou crie uma partida.
+WWINE030	Iniciar o jogo.\nOK?
+WWINE031	Não foi possível entrar na partida.\nDeseja procurar de novo?
+WWINE032	Sair da sala.\nOK?
+WWINE033	A pessoa com quem você queria jogar saiu. Voltando ao menu do Xbox LIVE.
+WWINE034	Se conectar ao jogador com quem quer jogar durante uma partida de espera, a partida de espera será encerrada. OK?
+WWINE035	Alguém quer jogar. Encerrar a partida de espera e começar uma partida com esse jogador.
+WWINE036	Desconectado do Xbox Live.\nVoltando ao menu principal.
+WWINE037	A conexão com os adversários foi perdida.\nVoltando ao menu.
+WWINE038	Você precisa entrar no Xbox LIVE para acessar o placar.
+WWINE039	Você saiu da sua conta.\nVoltando à tela de título.
+WWINE040	Falha ao carregar os dados de replay. Verifique se o dispositivo de armazenamento portátil do Xbox 360 não foi desconectado.
+WWINE041	Não é possível salvar os dados do jogo. Selecione um dispositivo de armazenamento. Os dados no dispositivo selecionado serão substituídos.
+WWINE042	Salvar as alterações?
+WWINE043	A seleção do armazenamento foi cancelada. Os dados do jogo não serão salvos se continuar. OK?
+WWINE044	Falha ao enviar o replay.
+WWINE045	O replay foi enviado.
+WWINE046	Não é possível conectar ao Xbox LIVE.
+WWINE047	Falha ao preencher o perfil de jogador. As conquistas obtidas não serão salvas.
+WWINE048	Como o seu estado de conexão mudou, você voltará à tela de título.
+WWINE049	Não foi possível conectar. A sala não está mais disponível ou todas as vagas já foram ocupadas.
+WWINE050	O anfitrião saiu da partida.
+WWINE051	Nenhuma sala encontrada.\nDeseja criar uma nova sala?
+WWINE052	Um jogador saiu da partida.
+WWINE053	A seleção do dispositivo de armazenamento foi cancelada. Os dados do jogo não serão salvos se continuar jogando.
+WWINE054	Falha ao baixar os dados de replay.
+WWINE055	Falha ao apagar os dados de replay. Verifique se o dispositivo de armazenamento está bem conectado.
+WWINE056	O estado do dispositivo de armazenamento mudou. Selecione um dispositivo para salvar os dados de replay.
+WWINE057	O estado do dispositivo de armazenamento mudou. Selecione o dispositivo onde os dados de replay estão salvos.
+WWINE058	O estado do dispositivo de armazenamento mudou. Selecione um dispositivo para salvar os dados do jogo.
+WWINE059	Os dados de replay foram salvos.
+WWINE060	Já existem dados de replay iguais.
+WWINE061	Você precisa entrar no Xbox LIVE para acessar este recurso.
+WWINE062	Os dados de replay não foram salvos. Deseja continuar jogando sem salvar os dados de replay?
+WWINE063	Não é possível carregar os dados. Selecione um dispositivo de armazenamento para salvar os dados do jogo.
+WWINE064	A seleção do dispositivo de armazenamento foi cancelada. Você voltará ao menu principal.
+WWINE065	Não é possível salvar os dados de replay. Verifique se o dispositivo de armazenamento está bem conectado.
+WWINE066	Não foi possível acessar o dispositivo de armazenamento. Verifique se ele está bem conectado.
+WWINE067	Reconecte o controle do Xbox 360.
+WWINE068	O convidado não tem permissão para fazer esta operação.
+WWINE069	Uma restrição do perfil de jogador do Xbox LIVE não permite usar este recurso.
+WWINE070	Como você foi desconectado do Xbox LIVE, voltará ao menu de título.
+WWINE071	Um jogador saiu da partida.\nVoltando ao menu do Xbox LIVE.
+WWINE072	Como você foi desconectado do Xbox LIVE, voltará ao menu de pausa.
+WWINE073	A conexão com o adversário caiu.\nEncerrando a sessão de jogo.
+WWINE074	Na versão de demonstração, não é possível salvar replays, enviar recordes nem desbloquear conquistas.
+WWINE075	Não há dados de jogo.\nDeseja criar dados de jogo?
+WWINE076	Os dados do jogo estão corrompidos. O arquivo corrompido será apagado e novos dados de jogo serão criados.
+WWINE077	A criação dos dados de jogo foi cancelada. Os dados não serão salvos se continuar jogando. OK?
+WWINE078	Não há dados de replay.\nVoltando ao menu principal.
+WWINE079	Um jogador saiu da partida.
+WWINE080	Você precisa entrar no Xbox LIVE para acessar os placares.
+WWINE081	A conexão com o Xbox LIVE foi perdida.
+WWINE082	Falha ao salvar os dados do jogo porque o estado do dispositivo de armazenamento mudou.
+WWINE083	Selecione o dispositivo de armazenamento para salvar os dados do jogo. Se houver dados, eles serão substituídos.
+WWINE084	A conexão com o adversário caiu.\nVoltando ao menu do Xbox LIVE.
+WWINE085	A conexão com o adversário caiu.\nVoltando à sala.
+WWINE086	Se reiniciar o jogo, não será possível salvar o placar. OK?
+WWINE087	Se sair agora, a sessão do seu adversário também será encerrada e o progresso desta partida será perdido. OK?
+WWINE088	A pessoa com quem você queria jogar saiu da sala. Voltando ao menu do Xbox LIVE.
+WWINE089	Acessando o placar.
+WWINE090	Falha ao substituir os dados salvos. Verifique se o armazenamento do Xbox 360 está conectado. O arquivo original pode ter sido apagado.
+WWINE091	Este modo não está disponível na versão de demonstração. Na versão completa, você pode enviar recordes, jogar co-op no Xbox LIVE e usar outras funções.
+WWINE092	O perfil de jogador atual não tem permissão para comprar conteúdo para download.
+WWINE093	Os dados de replay selecionados estão corrompidos e não podem ser reproduzidos.
+WWINE096	Selecione um dispositivo de armazenamento para salvar os dados do jogo.
+WWINE097	O dispositivo de armazenamento não tem espaço suficiente. Os dados do jogo não serão salvos se continuar jogando. OK?
+WWINE098	Selecione um dispositivo de armazenamento para salvar os dados de replay. São necessários até 16 MB livres.
+WWINE099	Os dados de replay não serão salvos nem baixados se continuar jogando. OK?
+WWINE100	Não há espaço livre suficiente para salvar os dados de replay (são necessários até 16 MB). Eles podem não ser salvos se continuar. OK?
+WWINE104	O Conteúdo de Membros de algum perfil conectado está bloqueado. Não é possível enviar dados de replay.
+WWINE105	O Conteúdo de Membros de algum perfil conectado está restrito a amigos ou bloqueado. Não é possível baixar dados de replay.
+WWINE106	Há pelo menos um perfil de jogador sem permissão para acessar o Xbox LIVE. Voltando ao menu de título.
+WWINE107	Há pelo menos um perfil de jogador sem permissão para acessar o Xbox LIVE.
+WWINE108	Esta função não pode ser usada porque há pelo menos um perfil de jogador sem permissão para comprar conteúdo para download.
+WWINE109	Não há espaço livre suficiente para salvar os dados de replay. Selecione outro dispositivo de armazenamento.
+WWINE110	Selecione o dispositivo onde os dados de replay foram salvos.

@@ -1,0 +1,19 @@
+# Game files (never commit them: everyone uses their own copy)
+assets/
+game/
+*.xex
+*.PACK
+*.xma
+
+# Generated code and build output
+generated/
+out/
+build/
+
+# Runtime files
+logs/
+user/
+texture_dump/
+twneo.toml
+twneo_menu.txt
+*.log

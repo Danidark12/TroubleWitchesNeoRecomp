@@ -1,0 +1,210 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Trouble Witches Neo! Recomp icon"></p>
+
+# Trouble Witches Neo! Recomp
+
+A native Windows PC version of the Xbox 360 (XBLA) shoot 'em up **Trouble Witches Neo!** (title ID `584109B8`), made by **static recompilation** with [ReXGlue](https://github.com/rexglue/rexglue-sdk). The DLC character **Luca** ("Game Add-on Luca") is supported.
+
+It is not an emulator. The game's PowerPC code is translated into C++ and compiled into a normal Windows program, which runs the game natively with modern graphics, controllers and options.
+
+> **No game files are included.** You need your own copy of the game in the Xbox 360 GOD/STFS format, and of the DLC if you want Luca. The installer recompiles the game **on your PC** from your files; nothing is downloaded from or uploaded to anywhere.
+
+- [Installing](#installing)
+- [Improvements over the Xbox 360 version](#improvements-over-the-xbox-360-version)
+- [Fixes for problems found on emulators](#fixes-for-problems-found-on-emulators)
+- [What works, and what is not possible](#what-works-and-what-is-not-possible)
+- [HD textures (experimental)](#hd-textures-experimental)
+- [Controls](#controls) · [Saves](#saves) · [Languages and translations](#languages-and-translations) · [Texture mods](#texture-mods)
+- [Building from source](#building-from-source) · [Credits and licenses](#credits-and-licenses)
+
+---
+
+## Installing
+
+**You need:**
+- Windows 10 or 11, 64-bit, and about 12 GB of free disk space for the first install (most of it is Microsoft's build tools; the game itself takes about 2 GB).
+- Your two game files in GOD/STFS format (no extension, long hexadecimal names):
+  - the game, about **990 MB**, usually in `584109B8\000D0000\`;
+  - optionally the Luca DLC, **60 KB**, usually in `584109B8\00000002\`.
+
+**Steps:**
+1. Download `TroubleWitchesNeoRecomp-<version>-windows-x64.zip` from [Releases](../../releases) and unzip it in the folder where you want the game (for example `C:\Games\`).
+2. Run **`INSTALL.bat`**.
+3. Select your two game files (hold Ctrl to select both) and click Open.
+4. Wait. The installer:
+   1. checks that the files really are Trouble Witches Neo! and the Luca DLC;
+   2. extracts the game next to the program;
+   3. installs the free Microsoft C++ Build Tools, Clang, CMake and Ninja if your PC doesn't have them (Windows may ask for permission; this download is about 6 GB and is needed only once);
+   4. **recompiles the game on your PC** with the included ReXGlue SDK (10 to 30 minutes, depending on your CPU);
+   5. creates the **Trouble Witches Neo!** shortcut on your Desktop and in the Start menu.
+5. Play.
+
+Brazilian Portuguese, the options menu, its font and the controller database come ready in the zip: nothing else is downloaded or unpacked during the install.
+
+If something goes wrong, `install_log.txt` in the game folder tells what happened. You can run `INSTALL.bat` again at any time (for example to add the DLC later); your saves are never touched.
+
+---
+
+## Improvements over the Xbox 360 version
+
+**Graphics**
+- Internal resolution **1x (720p), 2x (1440p) or 3x (4K)**. On a 1080p screen, 2x is sharper than native 1080p and also works as supersampling anti-aliasing.
+- FXAA anti-aliasing (normal or strong), anisotropic texture filtering, fullscreen or windowed.
+- **Low-latency mode:** V-Sync off with a 60 FPS cap, for faster controls.
+
+**Options menu and launcher**
+- A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**.
+- In **English, Brazilian Portuguese, Japanese and French**, with a full mouse, keyboard and controller interface.
+- **Skip logos:** the game opens directly on the "PRESS START" screen.
+
+**Controllers and co-op**
+- Modern controllers work: Xbox, DualShock/DualSense, Switch Pro, 8BitDo and more (via SDL_GameControllerDB). Full keyboard support.
+- **Local co-op:** the first controller is Player 1, the second is Player 2. The keyboard can be either player, so one controller plus the keyboard is enough for two.
+- Every controller shares the same local profile, so saving works whichever controller pressed START.
+
+**Game**
+- The full game is unlocked (no trial mode), and the **Luca DLC** works.
+- **Achievements work offline:** they unlock with a pop-up, are saved with your game, and the game's ACHIEVEMENTS menu (or **F6**) lists them in the menu language.
+- No storage or sign-in questions: saves always go to the `user` folder of the game.
+- **Brazilian Portuguese translation** included and official: story, shop, items, system messages and menu descriptions. It is picked automatically on a Portuguese Windows, and any language can be chosen in the menu.
+
+**Mods**
+- One click extracts all 7,701 game textures as PNG.
+- Replacement textures in PNG, JPG, TGA or BMP, at any size (2x, 3x, 4x or non-integer upscales), with upscaler suffixes in the names. The game converts them by itself.
+- Texture packs (a folder in `game\mods`) that can be turned on or off in the menu.
+- A translation system: each language is a folder in `game\mods` and shows up in the menu.
+
+---
+
+## Fixes for problems found on emulators
+
+These problems happen with the game on emulators (such as Xenia). This version fixes them:
+
+| Problem | Cause | What this version does |
+|---|---|---|
+| The game **gets stuck at "PRESS START"** | The game waits for a sign-in answer that emulators send in a way it doesn't accept. | The sign-in is answered the way the console does, on every controller port. |
+| **Story Mode crashes** when it starts | The game's image (JPEG) decoder uses `setjmp`/`longjmp` to handle errors; returning to the wrong place corrupts the stack. | The recompiler is told where the game's `setjmp`/`longjmp` are, so the jump returns to the right place. |
+| A **crash in a jump table** of the game | A table without a bounds check made the recompiler read garbage entries. | The real 16-entry table is given to the recompiler. |
+| "**Select a storage device**" and "create game data" questions every start | No memory unit or hard drive is emulated as the game expects. | The questions are answered by themselves; saves go to the `user` folder. |
+| "**You must sign in to Xbox LIVE**" when entering Arrange 360 Mode | The local profile is not signed in to Xbox LIVE. | The profile reports as signed in, so the message doesn't appear. |
+| **Trial mode** / missing DLC | No Xbox LIVE license. | The full license is given, and the DLC is installed from your own file. |
+| Achievements don't unlock | No Xbox LIVE profile. | Achievements are handled locally. |
+
+---
+
+## What works, and what is not possible
+
+**Works:** Arrange 360 Mode (single play, multi play, Story Mode, Challenge Mode), Original Mode, replays (saving and watching), all characters including Luca, local co-op, achievements, saves, all options above.
+
+**Not possible:**
+- **Online features:** Xbox LIVE co-op, online leaderboards and replay downloads. Xbox LIVE for this game no longer exists. The LEADERBOARDS menus answer "disconnected", and the Xbox LIVE menu item answers that the profile is not allowed to use it.
+- **SMAA and MSAA:** the graphics engine of ReXGlue only offers FXAA. For the smoothest image, use the 2x or 3x internal resolution, which is supersampling (stronger than MSAA), together with FXAA.
+- **Every texture in HD at the same time:** the game has only 480 MB of memory, like the Xbox 360, and an HD texture takes 4 times more. See below.
+- **Other operating systems:** only Windows x64 is supported for now.
+
+**Known limitations of the translation:** a few images are still in English in Brazilian Portuguese (the names of the menu items, such as ARRANGE 360 MODE, and the Original Mode shop).
+
+---
+
+## HD textures (experimental)
+
+> **Warning: HD textures are in testing and MAY CRASH THE GAME.** They are off by default. If the game crashes with them on, set **HD textures** back to **Off** in the menu.
+
+An optional pack with AI-upscaled (2x) **character art and backgrounds** is available in [Releases](../../releases): `TroubleWitchesNeoRecomp-<version>-HD-Textures-EXPERIMENTAL.zip`.
+
+1. Unzip it into the game folder (the one with `twneo.exe`), so that `game\mods\HD Textures (experimental)\` exists.
+2. Open the menu (F1 or L3 + R3), set **HD textures** to **HD Textures (experimental)** and restart the game.
+3. The first time, each texture is converted to `game\mods_cache\` when it is first shown, so some screens take a little longer to open once.
+
+How it works and why it is experimental:
+- The game has only **480 MB of memory**, like the console, and a 2x texture takes 4 times the memory of the original. Not everything fits.
+- The pack therefore contains only the art that matters most: **character art** (portraits, story characters, the shop clerk, the HUD face, bosses, character select) and **story and stage backgrounds**. Effects, menus, title screens and text stay original.
+- While playing, a texture is shown in HD only if there is room for it, keeping a reserve for the rest of the game; otherwise the original is used. Characters have priority over backgrounds.
+- This keeps the game from running out of memory in the tests made (Story Mode and Stage 1), but not every stage and situation has been tested.
+
+---
+
+## Controls
+
+| Action | Controller | Keyboard |
+|---|---|---|
+| Move | Left stick / D-pad | W A S D |
+| Shoot / confirm (A) | A | Space |
+| Back (B) | B | Backspace |
+| X / Y | X / Y | L / P |
+| LB / RB | LB / RB | 1 / 3 |
+| Start / Back | Start / Back | Enter / Tab |
+| Menu navigation | D-pad | Shift + arrows |
+| Options menu | L3 + R3 | F1 |
+| Achievements | — | F6 |
+| Advanced key settings | — | F4 |
+
+The game's own controls follow the original Xbox 360 layout.
+
+## Saves
+
+Saves and replays are in the game folder, in `user\`. To back them up or move them to another PC, copy the `user` folder. Reinstalling or updating never overwrites it.
+
+## Languages and translations
+
+**Options menu:** English, Brazilian Portuguese, Japanese or French (option **Language**).
+
+**Game text:** the game's own English, Japanese and French, plus **Brazilian Portuguese**, which comes installed (option **Game language**).
+
+A translation is a folder in `game\mods\<name>\` with a `mod.ini` and its own `Data\` tree:
+
+```
+game\mods\pt-br\mod.ini            name=Português (Brasil)
+                                   language=1      (the game language it replaces: 1 = English)
+game\mods\pt-br\Data\TEXTURE\XBOX\STORY_TEXT\MEPC01_001.BMP ...
+```
+
+Every installed translation shows up under **Game language**. The Brazilian Portuguese source text and the tools that draw the images are in [`translations/`](translations); see [docs/TRANSLATION.md](docs/TRANSLATION.md).
+
+## Texture mods
+
+1. In the options menu, choose **Extract textures (for mods)**. Every texture is saved as PNG to `texture_dump\`, with its original folder and name.
+2. Edit or upscale the ones you want (Gigapixel, waifu2x, Photoshop...).
+3. Either:
+   - put each file in `game\Data\` in the same folder it had in `texture_dump\` (for example `texture_dump\TEXTURE\XBOX\TW360_MAIN_TITLE_BG.png` → `game\Data\TEXTURE\XBOX\TW360_MAIN_TITLE_BG.png`), or
+   - put all of them, in any layout, in a folder in `game\mods\` and choose it under **HD textures** (a texture pack). Packs use only character art and backgrounds, for the memory reasons above.
+4. Start the game. It accepts PNG, JPG, TGA or BMP and names with an upscaler suffix (`TW360_MAIN_TITLE_BG-gigapixel-2x.png`), fixes sizes that are not an exact multiple, puts the transparency back when the upscaler dropped it, and keeps a converted copy that is redone when your file changes.
+
+To share a mod, distribute only the files you made.
+
+---
+
+## Building from source
+
+For players, `INSTALL.bat` does all of this. For developers:
+
+- Windows 10/11 x64, Visual Studio 2026 with **Desktop development with C++** and **C++ Clang Compiler for Windows** (or LLVM/Clang 20+), CMake 3.25+ and Ninja.
+- The [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) 0.13 for Windows.
+- `assets\default.xex` from your own copy of the game.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Sdk C:\path\to\rexglue-sdk
+```
+
+**Making a release:** `scripts\MAKE_RELEASE.bat` (or `make_release.ps1 -Version 1.0.0 -Sdk <sdk> -Textures <upscaled textures folder>`) creates in `out\release\`:
+- `TroubleWitchesNeoRecomp-<version>-windows-x64.zip`: installer, project source, ReXGlue SDK, Brazilian Portuguese and the menu font. No game files and no recompiled game code.
+- `TroubleWitchesNeoRecomp-<version>-HD-Textures-EXPERIMENTAL.zip`: only the textures the HD pack uses (listed in `tools/hd_textures_list.txt`).
+
+**Project layout:**
+- `twneo_manifest.toml`: recompiler settings, including the jump-table and `setjmp`/`longjmp` fixes.
+- `src/`: host code.
+  - `twneo_hooks.cpp`: sign-in, profiles and the PRESS START fix.
+  - `twneo_menu.cpp`, `twneo_menu_lang.cpp`: launcher and options menu, achievements window, menu languages.
+  - `twneo_mods.cpp`: loose-file loader, translations, texture dump, texture replacement and the HD memory guard.
+- `tools/installer/`: the end-user installer (STFS extraction, build tools, recompilation).
+- `translations/`: languages bundled with the release, their source text and tools.
+- `thirdparty/`: libmspack (LZX, for the game's `.PACK` archives) and stb_image.
+
+## Credits and licenses
+
+- [ReXGlue](https://github.com/rexglue/rexglue-sdk) static recompiler and runtime, based on [Xenia](https://github.com/xenia-project/xenia). The SDK is included in the release; see `THIRD_PARTY_NOTICES.md`.
+- [libmspack](https://www.cabextract.org.uk/libmspack/) LZX decoder (LGPL-2.1), [stb](https://github.com/nothings/stb) (public domain / MIT), [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB), [M PLUS Rounded 1c](https://github.com/coz-m/MPLUS_FONTS) font (SIL OFL 1.1).
+- *Trouble Witches* is © Studio SiestA. *Trouble Witches Neo!* was published on Xbox 360 by SNK Playmore. This project is not affiliated with or endorsed by them.
+
+## Legal
+
+This project contains no game code, no recompiled game code and no game files. Each player provides their own legally obtained copy, and the game is recompiled on the player's own PC. The Brazilian Portuguese translation and the optional HD texture pack contain images derived from the game, distributed as fan modifications for owners of the game.

@@ -1,0 +1,37 @@
+#pragma once
+
+#include <string>
+
+namespace rex::ui {
+class IUISystem;
+}
+namespace rex::hid {
+class IInputSystem;
+}
+
+inline constexpr const char* kTwneoMenuName = "opcoes";
+
+/** Adds the in-game options menu (F1 / L3+R3). Call from OnInit. */
+void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input);
+
+/** True when the player wants the menu shown before the game starts. */
+bool TwneoLauncherWanted();
+/** Shows the menu as a launcher (PLAY / Exit). */
+void TwneoShowLauncher();
+/** True until the player picks PLAY in the launcher. */
+bool TwneoLauncherOpen();
+
+/** Texture extraction to texture_dump/ (only once the game has loaded). In twneo_mods.cpp. */
+bool TwneoDumpAvailable();
+void TwneoDumpStart();
+void TwneoDumpStatus(int& done, int& total, int& failed, bool& running);
+
+/** Folder name (under game\mods) of the active text/translation mod, or empty. In twneo_menu.cpp. */
+const std::string& TwneoActiveTextMod();
+
+/** Buttons the port presses for player 1 (storage questions, skip intro). In twneo_mods.cpp. */
+#include <cstdint>
+uint16_t TwneoAutoButtons(bool skip_intro);
+
+/** Folder name (under game\\mods) of the active texture pack, or empty. In twneo_menu.cpp. */
+const std::string& TwneoActiveTexturePack();
