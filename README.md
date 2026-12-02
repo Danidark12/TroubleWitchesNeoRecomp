@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Trouble Witches Neo! Recomp icon"></p>
+<p align="center"><img src="docs/banner.jpg" width="100%" alt="Trouble Witches Neo! Recompiled"></p>
 
 # Trouble Witches Neo! Recomp
 
