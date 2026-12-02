@@ -33,5 +33,8 @@ const std::string& TwneoActiveTextMod();
 #include <cstdint>
 uint16_t TwneoAutoButtons(bool skip_intro);
 
+/** Called when a player presses START (before the port's own presses are added). */
+void TwneoNoteStartPress();
+
 /** Folder name (under game\\mods) of the active texture pack, or empty. In twneo_menu.cpp. */
 const std::string& TwneoActiveTexturePack();

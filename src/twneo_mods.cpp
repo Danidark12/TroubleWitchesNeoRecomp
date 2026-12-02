@@ -656,6 +656,16 @@ void TwneoDumpStatus(int& done, int& total, int& failed, bool& running) {
 //    "PRESS START" title screen.
 // The title flow keeps its step in 0x828D6EDC: 0 waiting for START, 7 and 20 the two storage
 // questions waiting for A.
+static std::atomic<long long> g_title_start_ms{0};
+
+void TwneoNoteStartPress() {
+  // The first START after the logos is the one on the title screen; the storage questions
+  // come right after it.
+  long long zero = 0;
+  g_title_start_ms.compare_exchange_strong(zero, std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+
 uint16_t TwneoAutoButtons(bool skip_intro) {
   uint8_t* base = g_base.load();
   if (!base) return 0;
@@ -663,16 +673,20 @@ uint16_t TwneoAutoButtons(bool skip_intro) {
   constexpr uint32_t kBootPhase = 0x82868944;   // 1 while the logos play, 2+ from the title
   const uint32_t step = Load32(base, kTitleStep);
   const uint32_t phase = Load32(base, kBootPhase);
-  // Each help is used once per run: the logos until the title shows, the storage questions
-  // until the title flow is over (its step goes back to 0 at the main menu).
-  static bool logos_done = false, questions_done = false, step_seen = false;
-  if (phase >= 2) logos_done = true;
-  if (step != 0) step_seen = true;
-  else if (step_seen) questions_done = true;
   using namespace std::chrono;
   const auto now = duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
   const bool pulse = (now / 120) % 2 == 0;  // press 120 ms, release 120 ms
-  if (!questions_done && (step == 7 || step == 20)) return pulse ? 0x1000 : 0;  // A
-  if (skip_intro && !logos_done) return pulse ? 0x0010 : 0;                     // START
+  // Each help is used once per run. The logos: until the title shows. The storage questions:
+  // only in the minute after START on the title screen, and only until the title flow is
+  // over. The same step values come back later for the game's other messages (such as "quit
+  // and return to the title"), which must be answered by the player.
+  static bool logos_done = false, questions_done = false, step_seen = false;
+  if (phase >= 2) logos_done = true;
+  const long long start = g_title_start_ms.load();
+  if (step != 0) step_seen = true;
+  else if (step_seen) questions_done = true;
+  if (start && now - start > 60000) questions_done = true;
+  if (start && !questions_done && (step == 7 || step == 16 || step == 20)) return pulse ? 0x1000 : 0;  // A
+  if (skip_intro && !logos_done) return pulse ? 0x0010 : 0;                               // START
   return 0;
 }

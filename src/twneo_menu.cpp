@@ -921,6 +921,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   rex::hid::PadState s = r ? r->state : rex::hid::PadState{};
   // Presses the port makes itself: A on the storage questions (any port, the one that pressed
   // START answers them), START through the intro (player 1).
+  if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
   if (user != 0) autob &= static_cast<u16>(~rex::hid::kPadStart);
   if (autob && !MenuOpen()) {
@@ -932,6 +933,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
     // The keyboard, merged with the controller on the same port if there is one: a controller
     // plugged in later works right away, on the same player.
     const rex::hid::PadState kb = KeyboardPad();
+    if (kb.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
     if (std::memcmp(&kb, &g_kb_last, sizeof kb) != 0) {
       g_kb_last = kb;
       g_kb_packet.fetch_add(1);
