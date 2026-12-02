@@ -68,6 +68,7 @@ bool MenuOpen() { return NowMs() - g_last_draw_ms.load() < 150; }
 int g_lang = 0;
 constexpr const char* kLangCodes[] = {"en", "pt", "ja", "fr"};
 bool g_launcher_at_start = true;
+bool g_kb_player2 = false;  // keyboard as Player 2 (else it is merged with Player 1's controller)
 bool g_skip_intro = true;  // press START through the logos and the title screen
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
@@ -105,8 +106,12 @@ void LoadPrefs() {
       g_textmod = "pt-br";
       REX_SETTINGS().SetText("kernel.user_language", "1");
     }
+    (void)REX_SETTINGS().SetText("hid.mnk_mode", "false");
     return;
   }
+  // The keyboard is read by this file (KeyboardPad) and merged into a controller port; the
+  // SDK's own keyboard device would take a port of its own and fight the controller for it.
+  (void)REX_SETTINGS().SetText("hid.mnk_mode", "false");
   std::string line;
   while (std::getline(f, line)) {
     if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -118,6 +123,7 @@ void LoadPrefs() {
         if (v == kLangCodes[i]) g_lang = i;
     if (k == "launcher") g_launcher_at_start = (v != "off");
     if (k == "skipintro") g_skip_intro = (v != "off");
+    if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
   }
@@ -127,6 +133,7 @@ void SavePrefs() {
   f << "language " << kLangCodes[g_lang] << "\n";
   f << "launcher " << (g_launcher_at_start ? "on" : "off") << "\n";
   f << "skipintro " << (g_skip_intro ? "on" : "off") << "\n";
+  f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
 }
@@ -290,8 +297,8 @@ std::vector<Option> BuildOptions() {
         "Para o co-op local: o Jogador 1 usa o primeiro controle; o Jogador 2 usa o segundo controle ou, "
         "se escolhido aqui, o teclado. Em Jogador 1, teclado e primeiro controle controlam o Jogador 1."},
        false,
-       {{{"Player 1", "Jogador 1"}, "hid.mnk_mode", "true", nullptr, nullptr},
-        {{"Player 2", "Jogador 2"}, "hid.mnk_mode", "false", nullptr, nullptr}}},
+       {{{"Player 1", "Jogador 1"}, nullptr, "kbplayer", nullptr, nullptr},
+        {{"Player 2", "Jogador 2"}, nullptr, "kbplayer", nullptr, nullptr}}},
       {{"HD textures", "Texturas HD"},
        {"Experimental. Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
         "Experimental. Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
@@ -344,6 +351,7 @@ int CurrentChoice(const Option& o) {
   if (!o.choices.empty() && o.choices[0].name1 == nullptr) {  // menu preference
     if (std::strcmp(o.choices[0].value1, "lang") == 0) return g_lang;
     if (std::strcmp(o.choices[0].value1, "skipintro") == 0) return g_skip_intro ? 0 : 1;
+    if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
         if (g_texpack == o.choices[i].textmod) return int(i);
@@ -563,6 +571,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
     if (c.name1 == nullptr) {  // menu preference
       if (std::strcmp(c.value1, "lang") == 0) g_lang = selected_[i];
       else if (std::strcmp(c.value1, "skipintro") == 0) g_skip_intro = selected_[i] == 0;
+      else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
       SavePrefs();
@@ -833,12 +842,10 @@ std::atomic<bool> g_combo_held{false};
 void WriteBE16(u8* p, u16 v) { p[0] = u8(v >> 8); p[1] = u8(v); }
 void WriteBE32(u8* p, u32 v) { p[0] = u8(v >> 24); p[1] = u8(v >> 16); p[2] = u8(v >> 8); p[3] = u8(v); }
 
-// Keyboard as Player 2 (hid.mnk_mode off): build a pad from the keys, same keys as the
-// built-in keyboard mapping.
-bool KeyboardIsPlayer2() {
-  return g_input && !g_input->GetSettings().mnk_mode.Get();
-}
+// The controller port the keyboard plays on: 0 (Player 1) or 1 (Player 2).
+u32 KeyboardUser() { return g_kb_player2 ? 1 : 0; }
 
+// The keyboard as a pad (same keys as the built-in keyboard mapping), merged into a port below.
 rex::hid::PadState KeyboardPad() {
   using rex::VirtualKey;
   rex::hid::PadState s{};
@@ -884,7 +891,7 @@ u32 TwneoInputGetCaps(u32 user_index, u32 flags, u8* caps) {
   u32 user = user_index;
   if ((user & 0xFF) == 0xFF) user = 0;
   if (!g_input || user >= 4 || !caps) return kErrorDeviceNotConnected;
-  const bool kb = user == 1 && KeyboardIsPlayer2();
+  const bool kb = g_input && user == KeyboardUser();
   if (!kb && !g_input->GetCapabilities(user)) return kErrorDeviceNotConnected;
   // A standard gamepad with every control and both motors.
   std::memset(caps, 0, 20);
@@ -921,8 +928,9 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
     static std::atomic<u32> auto_packet{0x40000000};
     packet = auto_packet.fetch_add(1);
   }
-  if (user == 1 && KeyboardIsPlayer2()) {
-    // Player 2 on the keyboard, merged with a second controller if there is one.
+  if (user == KeyboardUser()) {
+    // The keyboard, merged with the controller on the same port if there is one: a controller
+    // plugged in later works right away, on the same player.
     const rex::hid::PadState kb = KeyboardPad();
     if (std::memcmp(&kb, &g_kb_last, sizeof kb) != 0) {
       g_kb_last = kb;

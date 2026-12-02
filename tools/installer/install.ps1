@@ -349,7 +349,7 @@ if ($SkipBuild) {
 Step 6 'Settings and shortcuts'
 $cfg = Join-Path $root 'twneo.toml'
 if (-not (Test-Path $cfg)) {
-  $t = "[hid]`r`nmnk_mode = true`r`n`r`n[kernel]`r`nlicense_mask = 1`r`n`r`n[title]`r`ngame_root = 'game'`r`n`r`n[ui]`r`ntitle = 'Trouble Witches Neo!'`r`n"
+  $t = "[kernel]`r`nlicense_mask = 1`r`n`r`n[title]`r`ngame_root = 'game'`r`n`r`n[ui]`r`ntitle = 'Trouble Witches Neo!'`r`n"
   [IO.File]::WriteAllText($cfg, $t)
 }
 $sh = New-Object -ComObject WScript.Shell
