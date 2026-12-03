@@ -537,10 +537,10 @@ std::unordered_map<std::string, std::vector<std::filesystem::path>>& PackFiles(u
       std::string v;
       std::getline(in, v);
       in.close();
-      if (v != "2") {
+      if (v != "3") {
         std::filesystem::remove_all(cache, ec);
         std::filesystem::create_directories(cache, ec);
-        std::ofstream(stamp) << "2\n";
+        std::ofstream(stamp) << "3\n";
       }
     }
     std::unordered_set<std::string> known(KnownStems(base).begin(), KnownStems(base).end());
@@ -563,6 +563,42 @@ std::unordered_map<std::string, std::vector<std::filesystem::path>>& PackFiles(u
   return files;
 }
 
+// How far an upscale is from the original texture: the upscale shrunk back to the original size
+// (averaging each k x k block), then the mean color difference over the original's visible
+// pixels. A flat pack can hold two images with the same name (the Arrange and the Original Mode
+// versions of a texture), sometimes even with the same shape; only the content tells them apart.
+double MatchScore(uint8_t* base, uint32_t id, const std::filesystem::path& file) {
+  constexpr double kNoMatch = 1e9;
+  Img orig;
+  int w, h, n;
+  if (!OriginalImage(base, id, orig) || !stbi_info(file.string().c_str(), &w, &h, &n)) return kNoMatch;
+  const int k = int(std::lround(double(w) / orig.w));
+  if (k < 1 || std::abs(w - orig.w * k) > k * 2 || std::abs(h - orig.h * k) > k * 2) return kNoMatch;
+  stbi_uc* px = stbi_load(file.string().c_str(), &w, &h, &n, 4);
+  if (!px) return kNoMatch;
+  Img img; img.w = w; img.h = h; img.rgba.assign(px, px + size_t(w) * h * 4);
+  stbi_image_free(px);
+  if (img.w != orig.w * k || img.h != orig.h * k) img = Resize(img, orig.w * k, orig.h * k);
+  double sum = 0, sum_all = 0;
+  uint64_t count = 0, count_all = 0;
+  for (int y = 0; y < orig.h; ++y)
+    for (int x = 0; x < orig.w; ++x) {
+      double c[3] = {0, 0, 0};
+      for (int yy = 0; yy < k; ++yy)
+        for (int xx = 0; xx < k; ++xx) {
+          const uint8_t* q = &img.rgba[(size_t(y * k + yy) * img.w + x * k + xx) * 4];
+          c[0] += q[0]; c[1] += q[1]; c[2] += q[2];
+        }
+      const uint8_t* o = &orig.rgba[(size_t(y) * orig.w + x) * 4];
+      double d = 0;
+      for (int i = 0; i < 3; ++i) d += std::abs(c[i] / (k * k) - o[i]);
+      sum_all += d; ++count_all;
+      if (o[3] >= 128) { sum += d; ++count; }
+    }
+  if (count * 20 < count_all) { sum = sum_all; count = count_all; }
+  return count ? sum / (3.0 * count) : kNoMatch;
+}
+
 bool PreparePack(uint8_t* base, uint32_t id, const std::string& rel) {
   if (TextureTier(rel) == Tier::kNone) return false;
   auto& files = PackFiles(base);
@@ -578,9 +614,16 @@ bool PreparePack(uint8_t* base, uint32_t id, const std::string& rel) {
       fresh &= std::filesystem::last_write_time(cache, ec) >= std::filesystem::last_write_time(f, ec);
     if (fresh) return true;
   }
+  // The candidate closest to the original; none if even that one is a different picture.
+  constexpr double kMaxScore = 20.0;
+  const std::filesystem::path* best = nullptr;
+  double best_score = kMaxScore;
+  for (const auto& f : it->second) {
+    const double score = MatchScore(base, id, f);
+    if (score <= best_score) { best_score = score; best = &f; }
+  }
   std::filesystem::create_directories(cache.parent_path(), ec);
-  for (const auto& f : it->second)
-    if (ConvertImage(base, id, f, cache, true)) return true;
+  if (best && ConvertImage(base, id, *best, cache)) return true;
   std::filesystem::remove(cache, ec);
   return false;
 }
