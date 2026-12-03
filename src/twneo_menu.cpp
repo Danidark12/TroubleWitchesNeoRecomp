@@ -70,6 +70,9 @@ constexpr const char* kLangCodes[] = {"en", "pt", "ja", "fr"};
 bool g_launcher_at_start = true;
 bool g_kb_player2 = false;  // keyboard as Player 2 (else it is merged with Player 1's controller)
 bool g_skip_intro = true;  // press START through the logos and the title screen
+bool g_cheat_unlock = false;      // cheats (off by default; not kept in the save)
+bool g_cheat_invincible = false;
+bool g_cheat_lives = false;
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
@@ -123,6 +126,9 @@ void LoadPrefs() {
         if (v == kLangCodes[i]) g_lang = i;
     if (k == "launcher") g_launcher_at_start = (v != "off");
     if (k == "skipintro") g_skip_intro = (v != "off");
+    if (k == "unlockall") g_cheat_unlock = (v == "on");
+    if (k == "invincible") g_cheat_invincible = (v == "on");
+    if (k == "infinitelives") g_cheat_lives = (v == "on");
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
@@ -133,6 +139,9 @@ void SavePrefs() {
   f << "language " << kLangCodes[g_lang] << "\n";
   f << "launcher " << (g_launcher_at_start ? "on" : "off") << "\n";
   f << "skipintro " << (g_skip_intro ? "on" : "off") << "\n";
+  f << "unlockall " << (g_cheat_unlock ? "on" : "off") << "\n";
+  f << "invincible " << (g_cheat_invincible ? "on" : "off") << "\n";
+  f << "infinitelives " << (g_cheat_lives ? "on" : "off") << "\n";
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
@@ -286,6 +295,26 @@ std::vector<Option> BuildOptions() {
        false,
        {{{"Yes", "Sim"}, nullptr, "skipintro", nullptr, nullptr},
         {{"No", "Não"}, nullptr, "skipintro", nullptr, nullptr}}},
+      {{"Unlock everything (experimental)", "Desbloquear tudo (experimental)"},
+       {"Experimental. Opens the two secret witches and the secret difficulty in both modes, without playing for "
+        "them. Your save is not changed: Off locks them again.",
+        "Experimental. Libera as duas bruxas secretas e a dificuldade secreta nos dois modos, sem precisar "
+        "conquistar. Seu save não é alterado: Desligado bloqueia de novo."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "unlockall", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "unlockall", nullptr, nullptr}}},
+      {{"Cheat: invincible (experimental)", "Trapaça: invencível (experimental)"},
+       {"Experimental. Your witch takes no damage. Uses the game's own developer switch.",
+        "Experimental. Sua bruxa não leva dano. Usa a chave de desenvolvedor do próprio jogo."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "invincible", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "invincible", nullptr, nullptr}}},
+      {{"Cheat: infinite lives (experimental)", "Trapaça: vidas infinitas (experimental)"},
+       {"Experimental. A heart you lose comes right back, so the game never ends.",
+        "Experimental. O coração perdido volta na hora, então o jogo nunca acaba."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "infinitelives", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "infinitelives", nullptr, nullptr}}},
       {{"Game language", "Idioma do jogo"},
        {"Language of the game's text and story. Translation mods installed in game\\mods also show up here.",
         "Idioma dos textos e da história do jogo. Traduções instaladas em game\\mods também aparecem aqui."},
@@ -351,6 +380,9 @@ int CurrentChoice(const Option& o) {
   if (!o.choices.empty() && o.choices[0].name1 == nullptr) {  // menu preference
     if (std::strcmp(o.choices[0].value1, "lang") == 0) return g_lang;
     if (std::strcmp(o.choices[0].value1, "skipintro") == 0) return g_skip_intro ? 0 : 1;
+    if (std::strcmp(o.choices[0].value1, "unlockall") == 0) return g_cheat_unlock ? 1 : 0;
+    if (std::strcmp(o.choices[0].value1, "invincible") == 0) return g_cheat_invincible ? 1 : 0;
+    if (std::strcmp(o.choices[0].value1, "infinitelives") == 0) return g_cheat_lives ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
@@ -571,6 +603,9 @@ class OptionsMenu final : public rex::ui::DialogBase {
     if (c.name1 == nullptr) {  // menu preference
       if (std::strcmp(c.value1, "lang") == 0) g_lang = selected_[i];
       else if (std::strcmp(c.value1, "skipintro") == 0) g_skip_intro = selected_[i] == 0;
+      else if (std::strcmp(c.value1, "unlockall") == 0) g_cheat_unlock = selected_[i] == 1;
+      else if (std::strcmp(c.value1, "invincible") == 0) g_cheat_invincible = selected_[i] == 1;
+      else if (std::strcmp(c.value1, "infinitelives") == 0) g_cheat_lives = selected_[i] == 1;
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
@@ -923,6 +958,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   // START answers them), START through the intro (player 1).
   if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
+  if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives);
   if (user != 0) autob &= static_cast<u16>(~rex::hid::kPadStart);
   if (autob && !MenuOpen()) {
     s.buttons |= autob;

@@ -766,3 +766,41 @@ uint16_t TwneoAutoButtons(bool skip_intro) {
   if (skip_intro && !logos_done) return pulse ? 0x0010 : 0;                               // START
   return 0;
 }
+
+// Launcher cheats, through the game's own developer switches (left in the release build, with
+// no menu to reach them): they change nothing in the save, so turning them off undoes them.
+void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives) {
+  uint8_t* base = g_base.load();
+  if (!base) return;
+  constexpr uint32_t kSecretCharacters = 0x828DBB38;  // "Secret Char Open": 0 save, 2 both open
+  constexpr uint32_t kSecretMode = 0x828DBB3C;        // "AC Secret Mode Open": 0 save, 1 open
+  constexpr uint32_t kInvincible = 0x828DBA9F;        // "Player MUTEKI!" (byte)
+  constexpr uint32_t kLives = 0x828D5DD4;             // hearts of player 1 and 2 (int32 each)
+  static bool unlock_set = false, invincible_set = false;
+  if (unlock_all) {
+    Store32(base, kSecretCharacters, 2);
+    Store32(base, kSecretMode, 1);
+    unlock_set = true;
+  } else if (unlock_set) {
+    Store32(base, kSecretCharacters, 0);
+    Store32(base, kSecretMode, 0);
+    unlock_set = false;
+  }
+  if (invincible) {
+    base[kInvincible] = 1;
+    invincible_set = true;
+  } else if (invincible_set) {
+    base[kInvincible] = 0;
+    invincible_set = false;
+  }
+  // Infinite lives: a heart lost is given back right away (the game ends a run only when the
+  // count goes below zero, so it never gets there). A new run sets the count again.
+  static int32_t hearts[2] = {0, 0};
+  for (int p = 0; p < 2; ++p) {
+    const int32_t v = static_cast<int32_t>(Load32(base, kLives + 4 * p));
+    if (infinite_lives && v < hearts[p] && v >= -1 && hearts[p] <= 9)
+      Store32(base, kLives + 4 * p, static_cast<uint32_t>(hearts[p]));
+    else
+      hearts[p] = v;
+  }
+}

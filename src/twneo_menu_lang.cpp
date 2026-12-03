@@ -90,6 +90,12 @@ const std::unordered_map<std::string_view, JaFr>& Table() {
       {"Achievements", {"実績", "Succès"}},
       {"Unlocked:", {"解除済み：", "Débloqués :"}},
       {"B / Esc: close", {"B / Esc：閉じる", "B / Échap : fermer"}},
+      {"Unlock everything (experimental)", {"すべて解放（実験的）", "Tout débloquer (expérimental)"}},
+      {"Experimental. Opens the two secret witches and the secret difficulty in both modes, without playing for them. Your save is not changed: Off locks them again.", {"実験的機能。隠しキャラクターの魔女2人と、両モードの隠し難易度を、プレイせずに解放します。セーブデータは変更されません。オフにすると元に戻ります。", "Expérimental. Débloque les deux sorcières secrètes et la difficulté secrète dans les deux modes, sans avoir à les gagner. Votre sauvegarde n'est pas modifiée : Désactivé les verrouille à nouveau."}},
+      {"Cheat: invincible (experimental)", {"チート：無敵（実験的）", "Triche : invincible (expérimental)"}},
+      {"Experimental. Your witch takes no damage. Uses the game's own developer switch.", {"実験的機能。魔女がダメージを受けなくなります。ゲームに残っている開発者用の設定を使います。", "Expérimental. Votre sorcière ne subit aucun dégât. Utilise l'option de développeur du jeu lui-même."}},
+      {"Cheat: infinite lives (experimental)", {"チート：残機無限（実験的）", "Triche : vies infinies (expérimental)"}},
+      {"Experimental. A heart you lose comes right back, so the game never ends.", {"実験的機能。失ったハートはすぐに戻るので、ゲームオーバーになりません。", "Expérimental. Un cœur perdu revient aussitôt : la partie ne se termine jamais."}},
   };
   return table;
 }
