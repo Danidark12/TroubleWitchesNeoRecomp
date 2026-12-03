@@ -132,7 +132,7 @@ enum class Tier { kNone, kCharacter, kBackground };
 Tier TextureTier(const std::string& rel) {
   // rel uses '/' between folders.
   static const std::regex character(
-      R"(.*EVENT_CHARA/(GT|N[EJ]).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
+      R"(.*EVENT_CHARA/(GT|N[EJ]|EVENT_SHOP).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
       R"(|EYECATCH_CHR_STAGE\d+|CLEAR_RESULT_PC\d+_CUT|END_PC\d+_CUT\d+|BOSS\d+(_CHR\d*)?|ARCADE_BOSS\d+|M_BOSS\d+)"
       R"(|SECRET_OPEN_PC\d+|STAFF_PC\d+|STAFF_1P_CUT\d+|\d*STAFF_\d+)\.BMP)",
       std::regex::icase);
@@ -141,7 +141,9 @@ Tier TextureTier(const std::string& rel) {
   // The title and menu backgrounds stay loaded for the whole game, so their HD versions would
   // take memory from every stage: they stay original.
   static const std::regex menu(R"((.*/)?(TW360_.*_BG\d*|AC_TITLE_BG.*)\.BMP)", std::regex::icase);
-  if (std::regex_match(rel, menu)) return Tier::kNone;
+  // Original Mode: only the drawn art; the witches' in-game sprites stay original.
+  static const std::regex original_sprites(R"(TEXTURE/ARCHADE/PLAYER\d+(_\dP)?\.BMP)", std::regex::icase);
+  if (std::regex_match(rel, menu) || std::regex_match(rel, original_sprites)) return Tier::kNone;
   if (std::regex_match(rel, character)) return Tier::kCharacter;
   if (std::regex_match(rel, background)) return Tier::kBackground;
   return Tier::kNone;
