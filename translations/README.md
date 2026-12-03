@@ -12,4 +12,5 @@ Sources:
 - `tools/render.py`: draws story, shop and system images from that text.
 - `tools/captions.py`: draws the menu description images.
 - `tools/original.py`: Original Mode images (shop and weapons scaled from Arrange, tutorial and endings from `pt-br-source/ORIGINAL.tsv`).
+- `tools/original_ui.py`: Original Mode description lines (select screen, difficulty prompt, tutorial skip hint).
 - `tools/menu_lang.py`: Japanese and French text of the options menu (generates `src/twneo_menu_lang.cpp`).
