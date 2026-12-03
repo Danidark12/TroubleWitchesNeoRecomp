@@ -126,15 +126,13 @@ Source ModSource(uint8_t* base, uint32_t id) {
 
 // What a texture shows, for the texture pack: the game has only 480 MB, as on the console, and a
 // 2x texture takes 4 times the memory, so not everything can be HD. The anime art comes first,
-// then the backgrounds; the rest (effects, menus, text, items) stays original. The player
-// sprite sheets (PLAYERnn) stay original too: the HUD portrait drawn from them comes out
-// twice as wide with a bigger sheet.
+// then the backgrounds; the rest (effects, menus, text, items) stays original.
 enum class Tier { kNone, kCharacter, kBackground };
 
 Tier TextureTier(const std::string& rel) {
   // rel uses '/' between folders.
   static const std::regex character(
-      R"(.*EVENT_CHARA/(GT|N[EJ]).*|(.*/)?(TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
+      R"(.*EVENT_CHARA/(GT|N[EJ]).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
       R"(|EYECATCH_CHR_STAGE\d+|CLEAR_RESULT_PC\d+_CUT|END_PC\d+_CUT\d+|BOSS\d+(_CHR\d*)?|ARCADE_BOSS\d+|M_BOSS\d+)"
       R"(|SECRET_OPEN_PC\d+|STAFF_PC\d+|STAFF_1P_CUT\d+|\d*STAFF_\d+)\.BMP)",
       std::regex::icase);
@@ -458,8 +456,17 @@ bool StemMatches(uint8_t* base, const std::string& fstem, const std::string& ste
 
 // Loads a replacement in any common format and writes it as the game's BMP: an integer multiple
 // of the original size, with the original transparency when the upscaler dropped it.
-bool ConvertImage(uint8_t* base, uint32_t id, const std::filesystem::path& best, const std::filesystem::path& bmp) {
+bool ConvertImage(uint8_t* base, uint32_t id, const std::filesystem::path& best, const std::filesystem::path& bmp,
+                  bool strict = false) {
   int w, h, n;
+  if (strict) {
+    // A pack is one flat folder, where two textures with the same name (from different parts of
+    // the game, with different sizes) can meet: use an image only if its shape is the original's.
+    Img orig;
+    if (!stbi_info(best.string().c_str(), &w, &h, &n) || !OriginalImage(base, id, orig)) return false;
+    const int k = int(std::lround(double(w) / orig.w));
+    if (k < 1 || std::abs(w - orig.w * k) > k * 2 || std::abs(h - orig.h * k) > k * 2) return false;
+  }
   stbi_uc* px = stbi_load(best.string().c_str(), &w, &h, &n, 4);
   if (!px) return false;
   Img img; img.w = w; img.h = h; img.rgba.assign(px, px + size_t(w) * h * 4);
@@ -516,11 +523,26 @@ bool PrepareReplacement(uint8_t* base, uint32_t id, const std::filesystem::path&
 // Texture pack: the folder in game\mods chosen in the menu ("HD textures"), with images anywhere
 // inside, named like the originals (an upscaler suffix is fine). Converted copies go to
 // game\mods_cache\Data\<original path>, which the game then reads.
-std::unordered_map<std::string, std::filesystem::path>& PackFiles(uint8_t* base) {
-  static std::unordered_map<std::string, std::filesystem::path> files = [base] {
-    std::unordered_map<std::string, std::filesystem::path> out;
+std::unordered_map<std::string, std::vector<std::filesystem::path>>& PackFiles(uint8_t* base) {
+  static std::unordered_map<std::string, std::vector<std::filesystem::path>> files = [base] {
+    std::unordered_map<std::string, std::vector<std::filesystem::path>> out;
     const std::string& pack_name = TwneoActiveTexturePack();
     if (pack_name.empty()) return out;
+    // Converted copies made by an older version may be wrong: start the cache again.
+    {
+      std::error_code ec;
+      const std::filesystem::path cache = GameRoot() / "mods_cache";
+      const std::filesystem::path stamp = cache / "cache_version.txt";
+      std::ifstream in(stamp);
+      std::string v;
+      std::getline(in, v);
+      in.close();
+      if (v != "2") {
+        std::filesystem::remove_all(cache, ec);
+        std::filesystem::create_directories(cache, ec);
+        std::ofstream(stamp) << "2\n";
+      }
+    }
     std::unordered_set<std::string> known(KnownStems(base).begin(), KnownStems(base).end());
     std::error_code ec;
     const std::filesystem::path pack = GameRoot() / "mods" / pack_name;
@@ -534,7 +556,7 @@ std::unordered_map<std::string, std::filesystem::path>& PackFiles(uint8_t* base)
       if (known.count(fstem)) owner = fstem;
       for (size_t i = fstem.size(); owner.empty() && i-- > 1;)
         if (!std::isalnum((unsigned char)fstem[i]) && known.count(fstem.substr(0, i))) owner = fstem.substr(0, i);
-      if (!owner.empty()) out.emplace(owner, it->path());
+      if (!owner.empty()) out[owner].push_back(it->path());
     }
     return out;
   }();
@@ -550,11 +572,17 @@ bool PreparePack(uint8_t* base, uint32_t id, const std::string& rel) {
   if (it == files.end()) return false;
   std::error_code ec;
   const std::filesystem::path cache = GameRoot() / "mods_cache" / "Data" / relp;
-  if (std::filesystem::exists(cache, ec) &&
-      std::filesystem::last_write_time(cache, ec) >= std::filesystem::last_write_time(it->second, ec))
-    return true;
+  if (std::filesystem::exists(cache, ec)) {
+    bool fresh = true;
+    for (const auto& f : it->second)
+      fresh &= std::filesystem::last_write_time(cache, ec) >= std::filesystem::last_write_time(f, ec);
+    if (fresh) return true;
+  }
   std::filesystem::create_directories(cache.parent_path(), ec);
-  return ConvertImage(base, id, it->second, cache);
+  for (const auto& f : it->second)
+    if (ConvertImage(base, id, f, cache, true)) return true;
+  std::filesystem::remove(cache, ec);
+  return false;
 }
 
 }  // namespace
