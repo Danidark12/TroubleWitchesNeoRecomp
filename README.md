@@ -44,7 +44,7 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
    5. creates the **Trouble Witches Neo!** shortcut on your Desktop and in the Start menu.
 5. Play.
 
-Brazilian Portuguese, the options menu, its font and the controller database come ready in the zip: nothing else is downloaded or unpacked during the install.
+Everything else the program needs (options menu font, controller database, languages) comes ready in the zip: nothing more is downloaded or unpacked during the install.
 
 If something goes wrong, `install_log.txt` in the game folder tells what happened. You can run `INSTALL.bat` again at any time (for example to add the DLC later); your saves are never touched.
 
@@ -56,8 +56,8 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 |---|---|
 | ![Stage 1](docs/screenshots/gameplay.jpg) | ![Main menu](docs/screenshots/main-menu.jpg) |
 | Stage 1 at 1080p | Main menu |
-| ![Story Mode in Brazilian Portuguese](docs/screenshots/story-ptbr.jpg) | ![Shop in Brazilian Portuguese](docs/screenshots/shop.jpg) |
-| Story Mode with the included Brazilian Portuguese translation | The shop, also translated |
+| ![Story Mode](docs/screenshots/story-ptbr.jpg) | ![Shop](docs/screenshots/shop.jpg) |
+| Story Mode | The shop |
 | ![Options menu](docs/screenshots/options-menu.jpg) | ![Arrange 360 Mode](docs/screenshots/title.jpg) |
 | The options menu / launcher (F1 or L3 + R3) | Arrange 360 Mode |
 
@@ -84,7 +84,7 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 - The full game is unlocked (no trial mode), and the **Luca DLC** works.
 - **Achievements work offline:** they unlock with a pop-up, are saved with your game, and the game's ACHIEVEMENTS menu (or **F6**) lists them in the menu language.
 - No storage or sign-in questions: saves always go to the `user` folder of the game.
-- **Brazilian Portuguese translation** included and official: story, shop, items, system messages and menu descriptions, in Arrange 360 Mode and in Original Mode (shop, tutorial and endings). It is picked automatically on a Portuguese Windows, and any language can be chosen in the menu.
+- Brazilian Portuguese was added as a game language, since the original game doesn't have it.
 
 **Mods**
 - One click extracts all 7,701 game textures as PNG.
@@ -120,7 +120,7 @@ These problems happen with the game on emulators (such as Xenia). This version f
 - **Every texture in HD at the same time:** the game has only 480 MB of memory, like the Xbox 360, and an HD texture takes 4 times more. See below.
 - **Other operating systems:** only Windows x64 is supported for now.
 
-**Known limitations of the translation:** a few images are still in English in Brazilian Portuguese: the names of the menu items (such as ARRANGE 360 MODE), card and stage titles, and the character descriptions on the select screens.
+In Brazilian Portuguese a few images are still in English: menu item names (such as ARRANGE 360 MODE), card and stage titles, and the character descriptions on the select screens.
 
 ---
 
@@ -167,7 +167,7 @@ Saves and replays are in the game folder, in `user\`. To back them up or move th
 
 **Options menu:** English, Brazilian Portuguese, Japanese or French (option **Language**).
 
-**Game text:** the game's own English, Japanese and French, plus **Brazilian Portuguese**, which comes installed (option **Game language**).
+**Game text:** the game's own English, Japanese and French, plus Brazilian Portuguese, added because the original game doesn't have it (option **Game language**).
 
 A translation is a folder in `game\mods\<name>\` with a `mod.ini` and its own `Data\` tree:
 
