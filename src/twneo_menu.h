@@ -32,7 +32,8 @@ const std::string& TwneoActiveTextMod();
 /** Buttons the port presses for player 1 (storage questions, skip intro). In twneo_mods.cpp. */
 #include <cstdint>
 uint16_t TwneoAutoButtons(bool skip_intro);
-void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives);
+// money: 0 normal, 1 x2, 2 x5, 3 x10, 4 always full. score: 0 normal, 1 x2, 2 x5, 3 x10.
+void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score);
 
 /** Called when a player presses START (before the port's own presses are added). */
 void TwneoNoteStartPress();

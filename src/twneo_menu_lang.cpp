@@ -96,6 +96,11 @@ const std::unordered_map<std::string_view, JaFr>& Table() {
       {"Experimental. Your witch takes no damage. Uses the game's own developer switch.", {"実験的機能。魔女がダメージを受けなくなります。ゲームに残っている開発者用の設定を使います。", "Expérimental. Votre sorcière ne subit aucun dégât. Utilise l'option de développeur du jeu lui-même."}},
       {"Cheat: infinite lives (experimental)", {"チート：残機無限（実験的）", "Triche : vies infinies (expérimental)"}},
       {"Experimental. A heart you lose comes right back, so the game never ends.", {"実験的機能。失ったハートはすぐに戻るので、ゲームオーバーになりません。", "Expérimental. Un cœur perdu revient aussitôt : la partie ne se termine jamais."}},
+      {"Cheat: money (experimental)", {"チート：お金（実験的）", "Triche : argent (expérimental)"}},
+      {"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).", {"実験的機能。拾ったゴールドを倍増するか、常に最大（999999）にします。", "Expérimental. Multiplie l'or ramassé, ou le garde toujours au maximum (999999)."}},
+      {"Infinite", {"無限", "Infini"}},
+      {"Cheat: score (experimental)", {"チート：スコア（実験的）", "Triche : score (expérimental)"}},
+      {"Experimental. Multiplies the points you earn.", {"実験的機能。獲得するスコアを倍増します。", "Expérimental. Multiplie les points gagnés."}},
   };
   return table;
 }

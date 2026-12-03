@@ -769,13 +769,16 @@ uint16_t TwneoAutoButtons(bool skip_intro) {
 
 // Launcher cheats, through the game's own developer switches (left in the release build, with
 // no menu to reach them): they change nothing in the save, so turning them off undoes them.
-void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives) {
+void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score) {
   uint8_t* base = g_base.load();
   if (!base) return;
   constexpr uint32_t kSecretCharacters = 0x828DBB38;  // "Secret Char Open": 0 save, 2 both open
   constexpr uint32_t kSecretMode = 0x828DBB3C;        // "AC Secret Mode Open": 0 save, 1 open
   constexpr uint32_t kInvincible = 0x828DBA9F;        // "Player MUTEKI!" (byte)
   constexpr uint32_t kLives = 0x828D5DD4;             // hearts of player 1 and 2 (int32 each)
+  constexpr uint32_t kGold = 0x828D5D7C;              // gold of player 1 and 2 (uint32 each)
+  constexpr uint32_t kScore = 0x828D5D88;             // score of player 1 and 2 (int64 each)
+  constexpr int kFactor[] = {1, 2, 5, 10};
   static bool unlock_set = false, invincible_set = false;
   if (unlock_all) {
     Store32(base, kSecretCharacters, 2);
@@ -802,5 +805,30 @@ void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives) {
       Store32(base, kLives + 4 * p, static_cast<uint32_t>(hearts[p]));
     else
       hearts[p] = v;
+  }
+  // Money and score multipliers: what the game adds is added again (factor - 1) times. Money
+  // shows 6 digits and the score 10, so they stop there.
+  constexpr uint32_t kMaxGold = 999999;
+  constexpr uint64_t kMaxScore = 9999999999ull;
+  static uint32_t gold[2] = {0, 0};
+  static uint64_t points[2] = {0, 0};
+  for (int p = 0; p < 2; ++p) {
+    uint32_t g = Load32(base, kGold + 4 * p);
+    if (money == 4 && g < kMaxGold) {
+      g = kMaxGold;
+      Store32(base, kGold + 4 * p, g);
+    } else if (money >= 1 && money <= 3 && g > gold[p] && g <= kMaxGold) {
+      g = static_cast<uint32_t>(std::min<uint64_t>(kMaxGold, g + uint64_t(g - gold[p]) * (kFactor[money] - 1)));
+      Store32(base, kGold + 4 * p, g);
+    }
+    gold[p] = g;
+    const uint32_t a = kScore + 8 * p;
+    uint64_t s = (uint64_t(Load32(base, a)) << 32) | Load32(base, a + 4);
+    if (score >= 1 && score <= 3 && s > points[p] && s <= kMaxScore) {
+      s = std::min<uint64_t>(kMaxScore, s + (s - points[p]) * (kFactor[score] - 1));
+      Store32(base, a, static_cast<uint32_t>(s >> 32));
+      Store32(base, a + 4, static_cast<uint32_t>(s));
+    }
+    points[p] = s;
   }
 }

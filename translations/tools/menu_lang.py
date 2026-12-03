@@ -140,6 +140,13 @@ T = {
 "Experimental. A heart you lose comes right back, so the game never ends.":
  ("実験的機能。失ったハートはすぐに戻るので、ゲームオーバーになりません。",
   "Expérimental. Un cœur perdu revient aussitôt : la partie ne se termine jamais."),
+"Cheat: money (experimental)": ("チート：お金（実験的）", "Triche : argent (expérimental)"),
+"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).":
+ ("実験的機能。拾ったゴールドを倍増するか、常に最大（999999）にします。",
+  "Expérimental. Multiplie l'or ramassé, ou le garde toujours au maximum (999999)."),
+"Infinite": ("無限", "Infini"),
+"Cheat: score (experimental)": ("チート：スコア（実験的）", "Triche : score (expérimental)"),
+"Experimental. Multiplies the points you earn.": ("実験的機能。獲得するスコアを倍増します。", "Expérimental. Multiplie les points gagnés."),
 }
 import json,sys
 def c(x): return json.dumps(x,ensure_ascii=False)

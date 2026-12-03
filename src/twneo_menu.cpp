@@ -73,6 +73,8 @@ bool g_skip_intro = true;  // press START through the logos and the title screen
 bool g_cheat_unlock = false;      // cheats (off by default; not kept in the save)
 bool g_cheat_invincible = false;
 bool g_cheat_lives = false;
+int g_cheat_money = 0;   // 0 normal, 1 x2, 2 x5, 3 x10, 4 always full
+int g_cheat_score = 0;   // 0 normal, 1 x2, 2 x5, 3 x10
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
@@ -129,6 +131,8 @@ void LoadPrefs() {
     if (k == "unlockall") g_cheat_unlock = (v == "on");
     if (k == "invincible") g_cheat_invincible = (v == "on");
     if (k == "infinitelives") g_cheat_lives = (v == "on");
+    if (k == "money") g_cheat_money = std::clamp(std::atoi(v.c_str()), 0, 4);
+    if (k == "score") g_cheat_score = std::clamp(std::atoi(v.c_str()), 0, 3);
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
@@ -142,6 +146,8 @@ void SavePrefs() {
   f << "unlockall " << (g_cheat_unlock ? "on" : "off") << "\n";
   f << "invincible " << (g_cheat_invincible ? "on" : "off") << "\n";
   f << "infinitelives " << (g_cheat_lives ? "on" : "off") << "\n";
+  f << "money " << g_cheat_money << "\n";
+  f << "score " << g_cheat_score << "\n";
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
@@ -315,6 +321,23 @@ std::vector<Option> BuildOptions() {
        false,
        {{{"Off", "Desligado"}, nullptr, "infinitelives", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "infinitelives", nullptr, nullptr}}},
+      {{"Cheat: money (experimental)", "Trapaça: dinheiro (experimental)"},
+       {"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).",
+        "Experimental. Multiplica o ouro que você pega, ou deixa sempre cheio (999999)."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "money", nullptr, nullptr},
+        {{"x2", "x2"}, nullptr, "money", nullptr, nullptr},
+        {{"x5", "x5"}, nullptr, "money", nullptr, nullptr},
+        {{"x10", "x10"}, nullptr, "money", nullptr, nullptr},
+        {{"Infinite", "Infinito"}, nullptr, "money", nullptr, nullptr}}},
+      {{"Cheat: score (experimental)", "Trapaça: pontos (experimental)"},
+       {"Experimental. Multiplies the points you earn.",
+        "Experimental. Multiplica os pontos que você ganha."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "score", nullptr, nullptr},
+        {{"x2", "x2"}, nullptr, "score", nullptr, nullptr},
+        {{"x5", "x5"}, nullptr, "score", nullptr, nullptr},
+        {{"x10", "x10"}, nullptr, "score", nullptr, nullptr}}},
       {{"Game language", "Idioma do jogo"},
        {"Language of the game's text and story. Translation mods installed in game\\mods also show up here.",
         "Idioma dos textos e da história do jogo. Traduções instaladas em game\\mods também aparecem aqui."},
@@ -383,6 +406,8 @@ int CurrentChoice(const Option& o) {
     if (std::strcmp(o.choices[0].value1, "unlockall") == 0) return g_cheat_unlock ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "invincible") == 0) return g_cheat_invincible ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "infinitelives") == 0) return g_cheat_lives ? 1 : 0;
+    if (std::strcmp(o.choices[0].value1, "money") == 0) return g_cheat_money;
+    if (std::strcmp(o.choices[0].value1, "score") == 0) return g_cheat_score;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
@@ -606,6 +631,8 @@ class OptionsMenu final : public rex::ui::DialogBase {
       else if (std::strcmp(c.value1, "unlockall") == 0) g_cheat_unlock = selected_[i] == 1;
       else if (std::strcmp(c.value1, "invincible") == 0) g_cheat_invincible = selected_[i] == 1;
       else if (std::strcmp(c.value1, "infinitelives") == 0) g_cheat_lives = selected_[i] == 1;
+      else if (std::strcmp(c.value1, "money") == 0) g_cheat_money = selected_[i];
+      else if (std::strcmp(c.value1, "score") == 0) g_cheat_score = selected_[i];
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
@@ -958,7 +985,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   // START answers them), START through the intro (player 1).
   if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
-  if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives);
+  if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives, g_cheat_money, g_cheat_score);
   if (user != 0) autob &= static_cast<u16>(~rex::hid::kPadStart);
   if (autob && !MenuOpen()) {
     s.buttons |= autob;

@@ -144,13 +144,15 @@ How it works and why it is experimental:
 
 ## Unlock everything and cheats (experimental)
 
-The launcher (F1, or L3 + R3 on a controller) has three switches, all off by default and all **experimental**:
+The launcher (F1, or L3 + R3 on a controller) has these switches, all off by default and all **experimental**:
 
 - **Unlock everything** opens the two secret witches and the secret difficulty in both modes, without playing for them.
 - **Cheat: invincible** makes your witch take no damage.
 - **Cheat: infinite lives** gives back a lost heart right away, so a run never ends.
+- **Cheat: money** multiplies the gold you pick up (x2, x5, x10) or keeps it always full (999999).
+- **Cheat: score** multiplies the points you earn (x2, x5, x10).
 
-They use developer switches that SNK left in the game, with no menu to reach them. Your save is never changed, so turning a switch off undoes it. They have had little testing: if something behaves oddly, turn them off.
+Unlock everything and invincibility use developer switches that SNK left in the game, with no menu to reach them. Your save is never changed, so turning a switch off undoes it. They have had little testing: if something behaves oddly, turn them off.
 
 ## Controls
 
