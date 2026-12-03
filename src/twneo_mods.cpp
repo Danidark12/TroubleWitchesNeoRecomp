@@ -141,8 +141,9 @@ Tier TextureTier(const std::string& rel) {
   // The title and menu backgrounds stay loaded for the whole game, so their HD versions would
   // take memory from every stage: they stay original.
   static const std::regex menu(R"((.*/)?(TW360_.*_BG\d*|AC_TITLE_BG.*)\.BMP)", std::regex::icase);
-  // Original Mode: only the drawn art; the witches' in-game sprites stay original.
-  static const std::regex original_sprites(R"(TEXTURE/ARCHADE/PLAYER\d+(_\dP)?\.BMP)", std::regex::icase);
+  // Original Mode: only the drawn art; the in-game sprites of the witches and bosses stay original.
+  static const std::regex original_sprites(
+      R"(TEXTURE/ARCHADE/(PLAYER\d+(_\dP)?|BOSS\d+(_CHR\d*)?|M_BOSS\d+)\.BMP)", std::regex::icase);
   if (std::regex_match(rel, menu) || std::regex_match(rel, original_sprites)) return Tier::kNone;
   if (std::regex_match(rel, character)) return Tier::kCharacter;
   if (std::regex_match(rel, background)) return Tier::kBackground;
