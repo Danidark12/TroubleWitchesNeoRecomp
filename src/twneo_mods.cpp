@@ -126,13 +126,15 @@ Source ModSource(uint8_t* base, uint32_t id) {
 
 // What a texture shows, for the texture pack: the game has only 480 MB, as on the console, and a
 // 2x texture takes 4 times the memory, so not everything can be HD. The anime art comes first,
-// then the backgrounds; the rest (effects, menus, text, items) stays original.
+// then the backgrounds; the rest (effects, menus, text, items) stays original. The player
+// sprite sheets (PLAYERnn) stay original too: the HUD portrait drawn from them comes out
+// twice as wide with a bigger sheet.
 enum class Tier { kNone, kCharacter, kBackground };
 
 Tier TextureTier(const std::string& rel) {
   // rel uses '/' between folders.
   static const std::regex character(
-      R"(.*EVENT_CHARA/(GT|N[EJ]).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
+      R"(.*EVENT_CHARA/(GT|N[EJ]).*|(.*/)?(TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
       R"(|EYECATCH_CHR_STAGE\d+|CLEAR_RESULT_PC\d+_CUT|END_PC\d+_CUT\d+|BOSS\d+(_CHR\d*)?|ARCADE_BOSS\d+|M_BOSS\d+)"
       R"(|SECRET_OPEN_PC\d+|STAFF_PC\d+|STAFF_1P_CUT\d+|\d*STAFF_\d+)\.BMP)",
       std::regex::icase);
