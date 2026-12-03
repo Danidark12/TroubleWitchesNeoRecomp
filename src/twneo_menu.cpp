@@ -75,6 +75,7 @@ bool g_cheat_invincible = false;
 bool g_cheat_lives = false;
 int g_cheat_money = 0;   // 0 normal, 1 x2, 2 x5, 3 x10, 4 always full
 int g_cheat_score = 0;   // 0 normal, 1 x2, 2 x5, 3 x10
+bool g_cheat_magic = false;
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
@@ -133,6 +134,7 @@ void LoadPrefs() {
     if (k == "infinitelives") g_cheat_lives = (v == "on");
     if (k == "money") g_cheat_money = std::clamp(std::atoi(v.c_str()), 0, 4);
     if (k == "score") g_cheat_score = std::clamp(std::atoi(v.c_str()), 0, 3);
+    if (k == "infinitemagic") g_cheat_magic = (v == "on");
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
@@ -148,6 +150,7 @@ void SavePrefs() {
   f << "infinitelives " << (g_cheat_lives ? "on" : "off") << "\n";
   f << "money " << g_cheat_money << "\n";
   f << "score " << g_cheat_score << "\n";
+  f << "infinitemagic " << (g_cheat_magic ? "on" : "off") << "\n";
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
@@ -338,6 +341,12 @@ std::vector<Option> BuildOptions() {
         {{"x2", "x2"}, nullptr, "score", nullptr, nullptr},
         {{"x5", "x5"}, nullptr, "score", nullptr, nullptr},
         {{"x10", "x10"}, nullptr, "score", nullptr, nullptr}}},
+      {{"Cheat: infinite magic (experimental)", "Trapaça: magia infinita (experimental)"},
+       {"Experimental. The magic gauge (the barrier that slows the bullets) never runs out.",
+        "Experimental. A barra de magia (a barreira que desacelera as balas) nunca acaba."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "infinitemagic", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "infinitemagic", nullptr, nullptr}}},
       {{"Game language", "Idioma do jogo"},
        {"Language of the game's text and story. Translation mods installed in game\\mods also show up here.",
         "Idioma dos textos e da história do jogo. Traduções instaladas em game\\mods também aparecem aqui."},
@@ -408,6 +417,7 @@ int CurrentChoice(const Option& o) {
     if (std::strcmp(o.choices[0].value1, "infinitelives") == 0) return g_cheat_lives ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "money") == 0) return g_cheat_money;
     if (std::strcmp(o.choices[0].value1, "score") == 0) return g_cheat_score;
+    if (std::strcmp(o.choices[0].value1, "infinitemagic") == 0) return g_cheat_magic ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
@@ -633,6 +643,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
       else if (std::strcmp(c.value1, "infinitelives") == 0) g_cheat_lives = selected_[i] == 1;
       else if (std::strcmp(c.value1, "money") == 0) g_cheat_money = selected_[i];
       else if (std::strcmp(c.value1, "score") == 0) g_cheat_score = selected_[i];
+      else if (std::strcmp(c.value1, "infinitemagic") == 0) g_cheat_magic = selected_[i] == 1;
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
@@ -812,7 +823,7 @@ std::atomic<rex::kernel::INotificationBroadcaster*> g_ach_notify{nullptr};  // s
 
 class AchievementsWindow final : public rex::ui::DialogBase {
  public:
-  void OnShow() override { prev_ = 0xFFFF; prev_keys_ = 0xFF; }
+  void OnShow() override { prev_ = 0xFFFF; prev_keys_ = 0xFF; confirm_reset_ = false; }
   bool Draw(ImGuiIO& io) override {
     g_last_draw_ms.store(NowMs());
     const float ui = io.DisplaySize.y / 720.0f;
@@ -825,7 +836,11 @@ class AchievementsWindow final : public rex::ui::DialogBase {
                  ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoSavedSettings);
     std::vector<rex::Achievement> list;
-    if (auto* rt = REX_RUNTIME()) list = rt->GetAchievementManager().ListAchievements();
+    if (auto* rt = REX_RUNTIME()) {
+      auto& manager = rt->GetAchievementManager();
+      list = manager.ListAchievements();
+      for (auto& a : list) a.unlocked = manager.IsUnlocked(a.id);
+    }
     int got = 0, gs = 0, gs_total = 0;
     for (const auto& a : list) { gs_total += int(a.gamerscore); if (a.unlocked) { ++got; gs += int(a.gamerscore); } }
     ImGui::TextColored(ImVec4(0.96f, 0.78f, 0.30f, 1.0f), "%s %d / %d    %dG / %dG", Txt{"Unlocked:", "Desbloqueadas:"}.get(),
@@ -848,7 +863,13 @@ class AchievementsWindow final : public rex::ui::DialogBase {
     }
     ImGui::EndChild();
     ImGui::Separator();
-    ImGui::TextDisabled("%s", Txt{"B / Esc: close", "B / Esc: fechar"}.get());
+    if (confirm_reset_)
+      ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.40f, 1.0f), "%s",
+                         Txt{"Press Y / R again to reset all achievements. B / Esc: cancel",
+                             "Aperte Y / R de novo para zerar todas as conquistas. B / Esc: cancelar"}.get());
+    else
+      ImGui::TextDisabled("%s", Txt{"B / Esc: close    Y / R: reset achievements",
+                                    "B / Esc: fechar    Y / R: zerar conquistas"}.get());
     ImGui::End();
     PopMenuStyle();
     ImGui::PopFont();
@@ -870,13 +891,45 @@ class AchievementsWindow final : public rex::ui::DialogBase {
     const float step = ImGui::GetTextLineHeightWithSpacing() * 3.0f;
     if (b & rex::hid::kPadDPadUp) ImGui::SetScrollY(ImGui::GetScrollY() - step * 0.25f);
     if (b & rex::hid::kPadDPadDown) ImGui::SetScrollY(ImGui::GetScrollY() + step * 0.25f);
-    u8 keys = (ImGui::IsKeyDown(ImGuiKey_Escape) ? 1 : 0);
+    u8 keys = (ImGui::IsKeyDown(ImGuiKey_Escape) ? 1 : 0) | (ImGui::IsKeyDown(ImGuiKey_R) ? 2 : 0);
     const u8 kdown = u8(keys & ~prev_keys_);
     prev_keys_ = keys;
+    if ((down & rex::hid::kPadY) || (kdown & 2)) {
+      if (confirm_reset_) {
+        ResetAchievements();
+        confirm_reset_ = false;
+      } else {
+        confirm_reset_ = true;
+      }
+      return;
+    }
+    if (confirm_reset_ && ((down & rex::hid::kPadB) || (kdown & 1))) {
+      confirm_reset_ = false;
+      return;
+    }
     if ((down & rex::hid::kPadB) || (kdown & 1)) {
       if (g_ui) { auto* ui = g_ui; ui->PostTask([ui] { ui->ShowOverlay(kAchName, false); }); }
     }
   }
+  // Locks every achievement again: the runtime's list of unlocks, and the game's own record of
+  // what it has awarded (in its save), so playing can award them again.
+  static void ResetAchievements() {
+    TwneoClearGameAchievements();
+    auto* rt = REX_RUNTIME();
+    if (!rt) return;
+    const std::filesystem::path root = REX_PATHS().user_root.Get();
+    if (root.empty()) return;
+    std::error_code ec;
+    const std::filesystem::path dir = root / "achievements";
+    for (auto it = std::filesystem::directory_iterator(dir, ec); !ec && it != std::filesystem::directory_iterator();
+         it.increment(ec)) {
+      std::string name = it->path().filename().string();
+      for (char& c : name) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+      if (name == "584109B8.TOML") std::filesystem::remove(it->path(), ec);
+    }
+    rt->GetAchievementManager().LoadUnlockStateFrom(root, 0x584109B8);
+  }
+  bool confirm_reset_ = false;
   u16 prev_ = 0xFFFF;
   u8 prev_keys_ = 0xFF;
 };
@@ -985,7 +1038,9 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   // START answers them), START through the intro (player 1).
   if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
-  if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives, g_cheat_money, g_cheat_score);
+  if (user == 0)
+    TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives, g_cheat_money, g_cheat_score,
+                     g_cheat_magic);
   if (user != 0) autob &= static_cast<u16>(~rex::hid::kPadStart);
   if (autob && !MenuOpen()) {
     s.buttons |= autob;

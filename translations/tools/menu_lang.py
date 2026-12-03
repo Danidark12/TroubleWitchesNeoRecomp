@@ -147,6 +147,20 @@ T = {
 "Infinite": ("無限", "Infini"),
 "Cheat: score (experimental)": ("チート：スコア（実験的）", "Triche : score (expérimental)"),
 "Experimental. Multiplies the points you earn.": ("実験的機能。獲得するスコアを倍増します。", "Expérimental. Multiplie les points gagnés."),
+"Cheat: damage (experimental)": ("チート：ダメージ（実験的）", "Triche : dégâts (expérimental)"),
+"Experimental. Multiplies the damage of your shots, magic and bombs, or makes every hit destroy the enemy.":
+ ("実験的機能。ショット・魔法・ボムのダメージを倍増するか、一撃で敵を倒せるようにします。",
+  "Expérimental. Multiplie les dégâts de vos tirs, magies et bombes, ou fait détruire l'ennemi à chaque coup."),
+"One hit": ("一撃", "Un coup"),
+"Cheat: infinite magic (experimental)": ("チート：魔力無限（実験的）", "Triche : magie infinie (expérimental)"),
+"Experimental. The magic gauge (the barrier that slows the bullets) never runs out.":
+ ("実験的機能。魔力ゲージ（弾を遅くするバリア）が減らなくなります。",
+  "Expérimental. La jauge de magie (la barrière qui ralentit les tirs) ne s'épuise jamais."),
+"Press Y / R again to reset all achievements. B / Esc: cancel":
+ ("もう一度 Y / R を押すと実績がすべてリセットされます。B / Esc：キャンセル",
+  "Appuyez encore sur Y / R pour réinitialiser tous les succès. B / Échap : annuler"),
+"B / Esc: close    Y / R: reset achievements":
+ ("B / Esc：閉じる    Y / R：実績をリセット", "B / Échap : fermer    Y / R : réinitialiser les succès"),
 }
 import json,sys
 def c(x): return json.dumps(x,ensure_ascii=False)

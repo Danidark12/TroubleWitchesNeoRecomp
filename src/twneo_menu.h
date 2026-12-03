@@ -33,7 +33,10 @@ const std::string& TwneoActiveTextMod();
 #include <cstdint>
 uint16_t TwneoAutoButtons(bool skip_intro);
 // money: 0 normal, 1 x2, 2 x5, 3 x10, 4 always full. score: 0 normal, 1 x2, 2 x5, 3 x10.
-void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score);
+void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score,
+                      bool infinite_magic);
+// Clears the achievements the game marks as awarded in its save, so it can award them again.
+void TwneoClearGameAchievements();
 
 /** Called when a player presses START (before the port's own presses are added). */
 void TwneoNoteStartPress();
