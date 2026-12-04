@@ -76,7 +76,7 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 - **Skip logos:** the game opens directly on the "PRESS START" screen.
 
 **Controllers and co-op**
-- Modern controllers work: Xbox, DualShock/DualSense, Switch Pro, 8BitDo and more (via SDL_GameControllerDB). Full keyboard support.
+- Modern controllers work: Xbox, DualShock/DualSense, Switch Pro, 8BitDo and more, through SDL3 and the SDL_GameControllerDB list of over 2,000 controllers. A controller plugged in while playing works right away. Full keyboard support.
 - **Local co-op:** the first controller is Player 1, the second is Player 2. The keyboard can be either player, so one controller plus the keyboard is enough for two.
 - Every controller shares the same local profile, so saving works whichever controller pressed START.
 
@@ -136,7 +136,7 @@ An optional pack with AI-upscaled (2x) **character art and backgrounds** is avai
 
 How it works and why it is experimental:
 - The game has only **480 MB of memory**, like the console, and a 2x texture takes 4 times the memory of the original. Not everything fits.
-- The pack therefore contains only the art that matters most: **character art** (portraits, the HUD face, story characters, the shop clerk, bosses, character select) and **story and stage backgrounds**. Effects, menus, title screens and text stay original, and in Original Mode the in-game sprites of the witches and bosses stay original too.
+- The pack therefore contains only the art that matters most: **character art** (portraits, the HUD face, story characters, the shop clerk, bosses, character select) **story and stage backgrounds**, and the backgrounds of the title screens, the main menu and the art beside Original Mode's screen. Effects, the other menus, logos and text stay original, and in Original Mode the in-game sprites of the witches and bosses stay original too.
 - While playing, a texture is shown in HD only if there is room for it, keeping a reserve for the rest of the game; otherwise the original is used. Characters have priority over backgrounds.
 - This keeps the game from running out of memory in the tests made (Story Mode and Stage 1), but not every stage and situation has been tested.
 
@@ -144,7 +144,7 @@ How it works and why it is experimental:
 
 ## Unlock everything and cheats (experimental)
 
-The launcher (F1, or L3 + R3 on a controller) has these switches, all off by default and all **experimental**:
+The launcher (F1, or L3 + R3 on a controller) has a **Cheats** page with these switches, all off by default and all **experimental**:
 
 - **Unlock everything** opens the two secret witches and the secret difficulty in both modes, without playing for them.
 - **Cheat: invincible** makes your witch take no damage.

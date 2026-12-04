@@ -108,6 +108,10 @@ const std::unordered_map<std::string_view, JaFr>& Table() {
       {"Experimental. The magic gauge (the barrier that slows the bullets) never runs out.", {"実験的機能。魔力ゲージ（弾を遅くするバリア）が減らなくなります。", "Expérimental. La jauge de magie (la barrière qui ralentit les tirs) ne s'épuise jamais."}},
       {"Press Y / R again to reset all achievements. B / Esc: cancel", {"もう一度 Y / R を押すと実績がすべてリセットされます。B / Esc：キャンセル", "Appuyez encore sur Y / R pour réinitialiser tous les succès. B / Échap : annuler"}},
       {"B / Esc: close    Y / R: reset achievements", {"B / Esc：閉じる    Y / R：実績をリセット", "B / Échap : fermer    Y / R : réinitialiser les succès"}},
+      {"Cheats (experimental) >", {"チート（実験的） >", "Triches (expérimental) >"}},
+      {"Cheats (experimental)", {"チート（実験的）", "Triches (expérimental)"}},
+      {"< Back", {"< 戻る", "< Retour"}},
+      {"Unlock everything, invincibility, infinite lives, money and score.", {"すべて解放、無敵、残機無限、お金、スコア。", "Tout débloquer, invincibilité, vies infinies, argent et score."}},
   };
   return table;
 }

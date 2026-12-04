@@ -138,12 +138,17 @@ Tier TextureTier(const std::string& rel) {
       std::regex::icase);
   static const std::regex background(
       R"((BG_SCENE|.*EVENT_BG)/.*|(.*/)?(BG_SHOP|.*_BG\d*|OP_STORY\d+)\.BMP)", std::regex::icase);
-  // The title and menu backgrounds stay loaded for the whole game, so their HD versions would
-  // take memory from every stage: they stay original.
+  // Menu backgrounds: the title screens, the main menu and the art beside Original Mode's
+  // screen are HD (as backgrounds, with the same memory reserve); the other menu backgrounds stay
+  // original.
+  static const std::regex menu_art(
+      R"((.*/)?(TW360_MAIN_MENU_BG|TW360_MAIN_TITLE_BG|AC_TITLE_BG|AC_TITLE_BG_CHR|TW360_AC_FRAME_?\d+)\.BMP)",
+      std::regex::icase);
   static const std::regex menu(R"((.*/)?(TW360_.*_BG\d*|AC_TITLE_BG.*)\.BMP)", std::regex::icase);
   // Original Mode: only the drawn art; the in-game sprites of the witches and bosses stay original.
   static const std::regex original_sprites(
       R"(TEXTURE/ARCHADE/(PLAYER\d+(_\dP)?|BOSS\d+(_CHR\d*)?|M_BOSS\d+)\.BMP)", std::regex::icase);
+  if (std::regex_match(rel, menu_art)) return Tier::kBackground;
   if (std::regex_match(rel, menu) || std::regex_match(rel, original_sprites)) return Tier::kNone;
   if (std::regex_match(rel, character)) return Tier::kCharacter;
   if (std::regex_match(rel, background)) return Tier::kBackground;

@@ -214,6 +214,7 @@ struct Option {
   Txt help;
   bool needs_restart;
   std::vector<Choice> choices;
+  bool cheat = false;  // shown on the Cheats page
 };
 
 // Translation mods: folders in game\mods with a mod.ini ("name=..." and "language=<XLanguage>").
@@ -478,11 +479,20 @@ void PopMenuStyle() {
 
 class OptionsMenu final : public rex::ui::DialogBase {
  public:
-  OptionsMenu() : options_(BuildOptions()) { Reload(); }
+  OptionsMenu() : options_(BuildOptions()) {
+    for (Option& o : options_) {
+      if (o.choices.empty() || o.choices[0].name1 != nullptr) continue;
+      for (const char* k : {"unlockall", "invincible", "infinitelives", "money", "score"})
+        if (std::strcmp(o.choices[0].value1, k) == 0) o.cheat = true;
+    }
+    SetPage(false);
+    Reload();
+  }
 
   void OnShow() override {
     Reload();
-    cursor_ = g_launcher_mode ? static_cast<int>(options_.size()) : 0;
+    SetPage(false);
+    cursor_ = g_launcher_mode ? NumOptions() + 1 : 0;
     message_.clear();
     prev_buttons_ = 0xFFFF;  // ignore buttons held while opening
     prev_keys_ = 0xFFFFFFFFu;
@@ -507,15 +517,19 @@ class OptionsMenu final : public rex::ui::DialogBase {
                  ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize |
                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
 
-    const int rows = static_cast<int>(options_.size()) + kActionCount;
-    for (int i = 0; i < static_cast<int>(options_.size()); ++i) {
+    const int rows = NumRows();
+    if (cheats_page_)
+      ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s",
+                         Txt{"Cheats (experimental)", "Trapaças (experimental)"}.get());
+    for (int r = 0; r < NumOptions(); ++r) {
+      const int i = visible_[r];
       const Option& o = options_[i];
-      const bool sel = cursor_ == i;
+      const bool sel = cursor_ == r;
       std::string line = std::string(o.title.get()) + (o.needs_restart && !g_launcher_mode ? " *" : "");
       ImGui::PushID(i);
       if (ImGui::Selectable(line.c_str(), sel, 0, ImVec2(w * 0.45f, 0))) {
-        cursor_ = i;
-        Change(i, +1);
+        cursor_ = r;
+        Change(r, +1);
       }
       ImGui::SameLine(w * 0.5f);
       ImGui::TextUnformatted("<");
@@ -527,6 +541,14 @@ class OptionsMenu final : public rex::ui::DialogBase {
       ImGui::PopID();
     }
 
+    {
+      const int row = NumOptions();
+      const Txt link = cheats_page_ ? Txt{"< Back", "< Voltar"} : Txt{"Cheats (experimental) >", "Trapaças (experimental) >"};
+      if (ImGui::Selectable(link.get(), cursor_ == row)) {
+        cursor_ = row;
+        Activate(row);
+      }
+    }
     ImGui::Separator();
     const Txt game_actions[kActionCount] = {{"Save and close", "Salvar e fechar"},
                                             {"Save and restart the game", "Salvar e reiniciar o jogo"},
@@ -537,9 +559,9 @@ class OptionsMenu final : public rex::ui::DialogBase {
                                                 {"", ""},
                                                 {"", ""}};
     const Txt* actions_t = g_launcher_mode ? launcher_actions : game_actions;
-    const int action_count = g_launcher_mode ? 2 : kActionCount;
+    const int action_count = cheats_page_ ? 0 : (g_launcher_mode ? 2 : kActionCount);
     for (int a = 0; a < action_count; ++a) {
-      const int row = static_cast<int>(options_.size()) + a;
+      const int row = NumOptions() + 1 + a;
       if (ImGui::Selectable(actions_t[a].get(), cursor_ == row)) {
         cursor_ = row;
         Activate(row);
@@ -547,8 +569,11 @@ class OptionsMenu final : public rex::ui::DialogBase {
     }
 
     ImGui::Separator();
-    if (cursor_ < static_cast<int>(options_.size())) {
-      ImGui::TextWrapped("%s", options_[cursor_].help.get());
+    if (cursor_ < NumOptions()) {
+      ImGui::TextWrapped("%s", options_[visible_[cursor_]].help.get());
+    } else if (cursor_ == NumOptions() && !cheats_page_) {
+      ImGui::TextWrapped("%s", Txt{"Unlock everything, invincibility, infinite lives, money and score.",
+                                   "Desbloquear tudo, invencibilidade, vidas infinitas, dinheiro e pontos."}.get());
     }
     if (pending_restart_) {
       ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.4f, 1.0f),
@@ -571,7 +596,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
                            done - failed, failed, Txt{"failed", "falharam"}.get());
       }
     }
-    if (!g_launcher_mode && cursor_ == static_cast<int>(options_.size()) + 2) {
+    if (!g_launcher_mode && !cheats_page_ && cursor_ == NumOptions() + 1 + 2) {
       ImGui::TextWrapped("%s", Txt{"Saves every game texture as PNG (original names) to texture_dump. Upscale or edit any of them "
                                    "(Gigapixel etc.) and put the result in game\\Data with the same folder and name; PNG or "
                                    "JPG work, and names with an upscaler suffix are fine. The game converts it by itself.",
@@ -610,6 +635,18 @@ class OptionsMenu final : public rex::ui::DialogBase {
  private:
   static constexpr int kActionCount = 4;
 
+  // Pages: the main options (with a "Cheats" row) or the cheats (with a "Back" row).
+  void SetPage(bool cheats) {
+    cheats_page_ = cheats;
+    visible_.clear();
+    for (int i = 0; i < static_cast<int>(options_.size()); ++i)
+      if (options_[i].cheat == cheats) visible_.push_back(i);
+  }
+  int NumOptions() const { return static_cast<int>(visible_.size()); }
+  int NumRows() const {
+    return NumOptions() + 1 + (cheats_page_ ? 0 : (g_launcher_mode ? 2 : kActionCount));
+  }
+
   void Reload() {
     selected_.assign(options_.size(), 0);
     for (size_t i = 0; i < options_.size(); ++i) {
@@ -619,8 +656,9 @@ class OptionsMenu final : public rex::ui::DialogBase {
     pending_restart_ = false;
   }
 
-  void Change(int i, int dir) {
-    if (i < 0 || i >= static_cast<int>(options_.size())) return;
+  void Change(int row, int dir) {
+    if (row < 0 || row >= NumOptions()) return;
+    const int i = visible_[row];
     Option& o = options_[i];
     const int n = static_cast<int>(o.choices.size());
     selected_[i] = (selected_[i] + dir + n) % n;
@@ -670,11 +708,17 @@ class OptionsMenu final : public rex::ui::DialogBase {
   }
 
   void Activate(int row) {
-    const int a = row - static_cast<int>(options_.size());
-    if (a < 0) {
+    if (row < NumOptions()) {
       Change(row, +1);
       return;
     }
+    if (row == NumOptions()) {  // Cheats / Back
+      const bool to_cheats = !cheats_page_;
+      SetPage(to_cheats);
+      cursor_ = to_cheats ? 0 : NumOptions();
+      return;
+    }
+    const int a = row - NumOptions() - 1;
     if (g_launcher_mode) {
       if (a == 0) {
         Save();
@@ -697,8 +741,17 @@ class OptionsMenu final : public rex::ui::DialogBase {
   }
 
   void Move(int dir) {
-    const int rows = static_cast<int>(options_.size()) + (g_launcher_mode ? 2 : kActionCount);
+    const int rows = NumRows();
     cursor_ = (cursor_ + dir + rows) % rows;
+  }
+  // B / Esc: back from the cheats page, otherwise close.
+  void Back() {
+    if (cheats_page_) {
+      SetPage(false);
+      cursor_ = NumOptions();
+      return;
+    }
+    Close();
   }
 
   void HandlePad() {
@@ -726,7 +779,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
     if (down & rex::hid::kPadDPadLeft) Change(cursor_, -1);
     if (down & rex::hid::kPadDPadRight) Change(cursor_, +1);
     if (down & rex::hid::kPadA) Activate(cursor_);
-    if (down & rex::hid::kPadB) Close();
+    if (down & rex::hid::kPadB) Back();
   }
 
   void HandleKeyboard() {
@@ -748,10 +801,12 @@ class OptionsMenu final : public rex::ui::DialogBase {
     if (down & 4) Change(cursor_, -1);
     if (down & 8) Change(cursor_, +1);
     if (down & 16) Activate(cursor_);
-    if (down & 32) Close();
+    if (down & 32) Back();
   }
 
   std::vector<Option> options_;
+  std::vector<int> visible_;  // the options on this page (indexes into options_)
+  bool cheats_page_ = false;
   std::vector<int> selected_;
   std::vector<int> start_selected_;
   int cursor_ = 0;

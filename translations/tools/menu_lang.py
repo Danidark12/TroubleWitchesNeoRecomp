@@ -161,6 +161,11 @@ T = {
   "Appuyez encore sur Y / R pour réinitialiser tous les succès. B / Échap : annuler"),
 "B / Esc: close    Y / R: reset achievements":
  ("B / Esc：閉じる    Y / R：実績をリセット", "B / Échap : fermer    Y / R : réinitialiser les succès"),
+"Cheats (experimental) >": ("チート（実験的） >", "Triches (expérimental) >"),
+"Cheats (experimental)": ("チート（実験的）", "Triches (expérimental)"),
+"< Back": ("< 戻る", "< Retour"),
+"Unlock everything, invincibility, infinite lives, money and score.":
+ ("すべて解放、無敵、残機無限、お金、スコア。", "Tout débloquer, invincibilité, vies infinies, argent et score."),
 }
 import json,sys
 def c(x): return json.dumps(x,ensure_ascii=False)
