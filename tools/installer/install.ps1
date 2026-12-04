@@ -10,19 +10,45 @@
 #
 # Options: -KeepBuild keeps the build files (project\out, project\generated) after a successful
 # build; -SkipBuild only extracts the game and DLC (the program must already be here).
-param([switch]$KeepBuild, [switch]$SkipBuild)
+#
+# -Launcher: the setup step of RecompLauncher (see recomplauncher.json). No window and no
+# questions: the game file comes in TWNEO_GAME and the Luca DLC in TWNEO_DLC1 (both optional when
+# the game is already extracted here), progress goes out as "progress <0..1> <text>" lines, a
+# wrong file as "wrong-input <id> <reason>", and no shortcuts are made. The Build Tools are
+# installed only with --accept-vs-license. Without -Launcher nothing changes.
+param([switch]$KeepBuild, [switch]$SkipBuild, [switch]$Launcher,
+      [Parameter(ValueFromRemainingArguments = $true)][string[]]$Extra)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $log = Join-Path $root 'install_log.txt'
 "=== $(Get-Date) ===" | Set-Content -LiteralPath $log -Encoding UTF8
+if ($Launcher) { [Console]::OutputEncoding = [Text.Encoding]::UTF8 }
+$AcceptVs = $Extra -contains '--accept-vs-license'
 function L($s, $c = 'Gray') { Write-Host $s -ForegroundColor $c; Add-Content -LiteralPath $log -Value $s -Encoding UTF8 }
-function Step($n, $s) { L ''; L ("[$n/6] " + $s) 'Cyan' }
+# RecompLauncher progress line (launcher mode only).
+function P([double]$f, $s) {
+  if ($Launcher) { [Console]::Out.WriteLine('progress ' + $f.ToString('0.00', [Globalization.CultureInfo]::InvariantCulture) + ' ' + $s) }
+}
+$StepAt = @{ 1 = 0.0; 2 = 0.05; 3 = 0.15; 4 = 0.3; 5 = 0.95; 6 = 0.98 }
+function Step($n, $s) { L ''; L ("[$n/6] " + $s) 'Cyan'; P $StepAt[$n] $s }
 function Fail($s) {
-  L ''; L ('ERROR: ' + $s) 'Red'
+  L ''
+  if ($Launcher) {   # the reason goes last: it's what the player reads
+    L ('Details are in ' + $log) 'Red'
+    L $s 'Red'
+    exit 1
+  }
+  L ('ERROR: ' + $s) 'Red'
   L ('Details are in ' + $log) 'Red'
   [void][System.Windows.Forms.MessageBox]::Show($s + "`n`nDetails: install_log.txt", 'Trouble Witches Neo! Recomp', 'OK', 'Error')
+  exit 1
+}
+# A file the player picked in RecompLauncher that is not the right one.
+function Wrong($id, $s) {
+  L ('Wrong file (' + $id + '): ' + $s) 'Red'
+  [Console]::Out.WriteLine('wrong-input ' + $id + ' ' + $s)
   exit 1
 }
 # Runs a program, showing and logging its output; returns the exit code.
@@ -212,10 +238,33 @@ L ''
 L 'Trouble Witches Neo! Recomp - installer' 'Cyan'
 L 'Your game files never leave this PC. The whole install takes about 15 to 40 minutes.'
 
+# What the last finished build was made from (launcher mode): the release it came with.
+$builtStamp = Join-Path $root 'built_version.txt'
+$releaseVersion = ''
+$rv = Join-Path $PSScriptRoot 'build_version.txt'
+if (Test-Path $rv) { $releaseVersion = (Get-Content -LiteralPath $rv -Raw).Trim() }
+
 # ---------------------------------------------------------------------------------------------
 Step 1 'Select your game files'
 $game = $null; $dlcs = @()
-while (-not $game) {
+if ($Launcher) {
+  if ($env:TWNEO_GAME) {
+    $game = Read-StfsInfo $env:TWNEO_GAME
+    if (-not $game -or $game.Title -ne $TitleId -or $game.Type -ne $GameType) {
+      Wrong 'game' 'This is not Trouble Witches Neo! (title 584109B8). Pick the big file (about 990 MB) from the 584109B8\000D0000 folder.'
+    }
+  } elseif (-not (Test-Path (Join-Path $root 'game\default.xex'))) {
+    Fail 'Pick your copy of Trouble Witches Neo! (the 990 MB file from 584109B8\000D0000) and set up again.'
+  }
+  if ($env:TWNEO_DLC1) {
+    $d = Read-StfsInfo $env:TWNEO_DLC1
+    if (-not $d -or $d.Title -ne $TitleId -or $d.Type -ne $DlcType) {
+      Wrong 'dlc1' 'This is not the Luca DLC of Trouble Witches Neo!. Pick the 60 KB file from the 584109B8\00000002 folder.'
+    }
+    $dlcs = @($d)
+  }
+}
+while (-not $Launcher -and -not $game) {
   $dlg = New-Object System.Windows.Forms.OpenFileDialog
   $dlg.Title = 'Select the Trouble Witches Neo! GOD files: the game (about 990 MB) and the Luca DLC (60 KB). Select both with Ctrl.'
   $dlg.Filter = 'Xbox 360 GOD / STFS files|*.*'
@@ -231,9 +280,11 @@ while (-not $game) {
     if (-not (Ask ($msg + "`n`nTry again?"))) { L 'Cancelled.' 'Yellow'; exit 1 }
   }
 }
-L ('Game: ' + $game.Name + '  (' + $game.File + ')') 'Green'
+if ($game) { L ('Game: ' + $game.Name + '  (' + $game.File + ')') 'Green' } elseif ($Launcher) { L 'Game: already extracted here.' 'Green' }
 foreach ($d in $dlcs) { L ('DLC:  ' + $d.Name + '  (' + $d.File + ')') 'Green' }
-if ($dlcs.Count -eq 0) {
+if ($dlcs.Count -eq 0 -and $Launcher) {
+  L 'No DLC: Luca will not be available.' 'Yellow'
+} elseif ($dlcs.Count -eq 0) {
   if (-not (Ask "The Luca DLC was not selected. Install without it?`n`n(You can run INSTALL.bat again later to add it.)")) { L 'Cancelled.' 'Yellow'; exit 1 }
   L 'No DLC: Luca will not be available.' 'Yellow'
 }
@@ -241,8 +292,10 @@ if ($dlcs.Count -eq 0) {
 # ---------------------------------------------------------------------------------------------
 Step 2 'Extracting the game (about 1 GB)'
 $gameDir = Join-Path $root 'game'
-$out = [StfsExtractor]::Run($game.Path, $gameDir)
-Add-Content -LiteralPath $log -Value $out -Encoding UTF8
+if ($game) {
+  $out = [StfsExtractor]::Run($game.Path, $gameDir)
+  Add-Content -LiteralPath $log -Value $out -Encoding UTF8
+}
 $xex = Join-Path $gameDir 'default.xex'
 if (-not (Test-Path $xex)) { Fail 'The game could not be extracted.' }
 L 'Game extracted.' 'Green'
@@ -259,7 +312,11 @@ foreach ($d in $dlcs) {
 }
 
 $exeDest = Join-Path $root 'twneo.exe'
-if ($SkipBuild) {
+$alreadyBuilt = $Launcher -and $releaseVersion -and (Test-Path $exeDest) -and (Test-Path $builtStamp) -and
+                ((Get-Content -LiteralPath $builtStamp -Raw).Trim() -eq $releaseVersion)
+if ($alreadyBuilt) {
+  L ('Already built for release ' + $releaseVersion + '.') 'Green'
+} elseif ($SkipBuild) {
   if (-not (Test-Path $exeDest)) { Fail 'twneo.exe is not here yet: run INSTALL.bat without -SkipBuild.' }
 } else {
   # -------------------------------------------------------------------------------------------
@@ -281,7 +338,8 @@ if ($SkipBuild) {
   if (-not $vs) {
     $msg = 'The game is recompiled on your PC, which needs the free Microsoft C++ Build Tools (Visual Studio Build Tools, about 6 GB).' +
            "`n`nInstall them now? Windows may ask for permission."
-    if (-not (Ask $msg)) { Fail 'The C++ Build Tools are needed. Install "Visual Studio Build Tools" with "Desktop development with C++" and the "C++ Clang Compiler for Windows", then run INSTALL.bat again.' }
+    if ($Launcher -and -not $AcceptVs) { Fail 'This PC needs the Microsoft C++ Build Tools to build the game. Tick "Microsoft Visual Studio Build Tools" on the setup screen and set up again.' }
+    if (-not $Launcher -and -not (Ask $msg)) { Fail 'The C++ Build Tools are needed. Install "Visual Studio Build Tools" with "Desktop development with C++" and the "C++ Clang Compiler for Windows", then run INSTALL.bat again.' }
     L 'Installing the Visual Studio Build Tools (this can take 10 to 30 minutes)...'
     $override = '--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 ' +
                 '--add Microsoft.VisualStudio.Component.VC.Llvm.Clang --add Microsoft.VisualStudio.Component.VC.CMake.Project --includeRecommended'
@@ -324,6 +382,7 @@ if ($SkipBuild) {
   # -------------------------------------------------------------------------------------------
   Step 4 'Recompiling the game (10 to 30 minutes, depending on your PC)'
   $proj = Join-Path $root 'project'
+  Remove-Item -LiteralPath $builtStamp -Force -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force -Path (Join-Path $proj 'assets') | Out-Null
   Copy-Item -LiteralPath $xex -Destination (Join-Path $proj 'assets\default.xex') -Force
   Push-Location $proj
@@ -338,6 +397,7 @@ if ($SkipBuild) {
   # -------------------------------------------------------------------------------------------
   Step 5 'Installing the program'
   Copy-Item (Join-Path $bin '*.exe'), (Join-Path $bin '*.dll') $root -Force
+  if ($releaseVersion) { [IO.File]::WriteAllText($builtStamp, $releaseVersion) }
   Remove-Item -LiteralPath (Join-Path $proj 'assets\default.xex') -Force -ErrorAction SilentlyContinue
   if (-not $KeepBuild) {
     L 'Removing the build files...'
@@ -351,6 +411,11 @@ $cfg = Join-Path $root 'twneo.toml'
 if (-not (Test-Path $cfg)) {
   $t = "[kernel]`r`nlicense_mask = 1`r`n`r`n[title]`r`ngame_root = 'game'`r`n`r`n[ui]`r`ntitle = 'Trouble Witches Neo!'`r`n"
   [IO.File]::WriteAllText($cfg, $t)
+}
+if ($Launcher) {   # RecompLauncher starts the game itself: no shortcuts outside this folder
+  L 'Done.' 'Green'
+  if ($alreadyBuilt) { P 1 'Already built' } else { P 1 'Ready to play' }
+  exit 0
 }
 $sh = New-Object -ComObject WScript.Shell
 foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {

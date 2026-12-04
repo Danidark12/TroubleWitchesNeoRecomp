@@ -1161,7 +1161,11 @@ void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input) {
   std::fprintf(stderr, "[twneo] options menu %s\n", r ? "registered" : r.error().message.c_str());
 }
 
-bool TwneoLauncherWanted() { return g_launcher_at_start; }
+// Started from RecompLauncher, the game plays at once: its settings are on the launcher's page.
+bool TwneoLauncherWanted() {
+  const char* rl = std::getenv("RECOMPLAUNCHER");
+  return g_launcher_at_start && !(rl && std::strcmp(rl, "1") == 0);
+}
 
 void TwneoShowLauncher() {
   if (!g_ui) return;
