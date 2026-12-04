@@ -19,6 +19,7 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 - [Fixes for problems found on emulators](#fixes-for-problems-found-on-emulators)
 - [What works, and what is not possible](#what-works-and-what-is-not-possible)
 - [HD textures (experimental)](#hd-textures-experimental)
+- [Unlock everything and cheats (experimental)](#unlock-everything-and-cheats-experimental)
 - [Controls](#controls) · [Saves](#saves) · [Languages and translations](#languages-and-translations) · [Texture mods](#texture-mods)
 - [Building from source](#building-from-source) · [Credits and licenses](#credits-and-licenses)
 
@@ -74,6 +75,7 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 - A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**.
 - In **English, Brazilian Portuguese, Japanese and French**, with a full mouse, keyboard and controller interface.
 - **Skip logos:** the game opens directly on the "PRESS START" screen.
+- A **Cheats** page (experimental): unlock everything, invincibility, infinite lives, money and score multipliers.
 
 **Controllers and co-op**
 - Modern controllers work: Xbox, DualShock/DualSense, Switch Pro, 8BitDo and more, through SDL3 and the SDL_GameControllerDB list of over 2,000 controllers. A controller plugged in while playing works right away. Full keyboard support.
@@ -82,14 +84,14 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 
 **Game**
 - The full game is unlocked (no trial mode), and the **Luca DLC** works.
-- **Achievements work offline:** they unlock with a pop-up, are saved with your game, and the game's ACHIEVEMENTS menu (or **F6**) lists them in the menu language.
+- **Achievements work offline:** they unlock with a pop-up, are saved with your game, and the game's ACHIEVEMENTS menu (or **F6**) lists them in the menu language. They can be reset from the same window.
 - No storage or sign-in questions: saves always go to the `user` folder of the game.
 - Brazilian Portuguese was added as a game language, since the original game doesn't have it.
 
 **Mods**
 - One click extracts all 7,701 game textures as PNG.
 - Replacement textures in PNG, JPG, TGA or BMP, at any size (2x, 3x, 4x or non-integer upscales), with upscaler suffixes in the names. The game converts them by itself.
-- Texture packs (a folder in `game\mods`) that can be turned on or off in the menu.
+- Texture packs (a folder in `game\mods`) that can be turned on or off in the menu, plus an optional HD pack (experimental).
 - A translation system: each language is a folder in `game\mods` and shows up in the menu.
 
 ---
@@ -112,7 +114,7 @@ These problems happen with the game on emulators (such as Xenia). This version f
 
 ## What works, and what is not possible
 
-**Works:** Arrange 360 Mode (single play, multi play, Story Mode, Challenge Mode), Original Mode, replays (saving and watching), all characters including Luca, local co-op, achievements, saves, all options above.
+**Works:** Arrange 360 Mode (single play, multi play, Story Mode, Challenge Mode), Original Mode, replays (saving and watching), all characters including Luca and the secret witches, local co-op, achievements, saves, all options above.
 
 **Not possible:**
 - **Online features:** Xbox LIVE co-op, online leaderboards and replay downloads. Xbox LIVE for this game no longer exists. The LEADERBOARDS menus answer "disconnected", and the Xbox LIVE menu item answers that the profile is not allowed to use it.
@@ -128,23 +130,32 @@ In Brazilian Portuguese a few images are still in English: menu item names (such
 
 > **Warning: HD textures are in testing and MAY CRASH THE GAME.** They are off by default. If the game crashes with them on, set **HD textures** back to **Off** in the menu.
 
-An optional pack with AI-upscaled (2x) **character art and backgrounds** is available in [Releases](../../releases): `TroubleWitchesNeoRecomp-<version>-HD-Textures-EXPERIMENTAL.zip`.
+An optional pack with AI-upscaled (2x) art is available in [Releases](../../releases): `TroubleWitchesNeoRecomp-<version>-HD-Textures-EXPERIMENTAL.zip`.
 
 1. Unzip it into the game folder (the one with `twneo.exe`), so that `game\mods\HD Textures (experimental)\` exists.
-2. Open the menu (F1 or L3 + R3), set **HD textures** to **HD Textures (experimental)** and restart the game.
+2. In the launcher, set **HD textures** to **HD Textures (experimental)** and press PLAY. (Changed in-game with F1, it applies to the screens loaded from then on; restart the game to see it everywhere.)
 3. The first time, each texture is converted to `game\mods_cache\` when it is first shown, so some screens take a little longer to open once.
 
-How it works and why it is experimental:
+**What is in HD**
+- **Character art:** portraits and story characters, the HUD face, the shop clerks, boss art, character select, stage intros, results, endings and staff roll pictures.
+- **Backgrounds:** story backgrounds, stage backgrounds, the title screens (Arrange and Original), the main menu, and the art on both sides of Original Mode's screen.
+- **Arrange 360 Mode:** the witches' and bosses' in-game sprites too.
+
+**What stays original**
+- **Original Mode keeps its sprites:** the witches, bosses and mid-bosses in Original Mode are left exactly as in the arcade version on purpose, so that mode keeps its original pixel-art look. Only its drawn art (title, character select, cut-ins, shop, endings, side art) is HD.
+- Effects, bullets, items, logos, text and the remaining menus, for the memory reasons below.
+
+**Why it is experimental**
 - The game has only **480 MB of memory**, like the console, and a 2x texture takes 4 times the memory of the original. Not everything fits.
-- The pack therefore contains only the art that matters most: **character art** (portraits, the HUD face, story characters, the shop clerk, bosses, character select) **story and stage backgrounds**, and the backgrounds of the title screens, the main menu and the art beside Original Mode's screen, and Original Mode's character select icons. Effects, the other menus, logos and text stay original, and in Original Mode the in-game sprites of the witches and bosses stay original too.
-- While playing, a texture is shown in HD only if there is room for it, keeping a reserve for the rest of the game; otherwise the original is used. Characters have priority over backgrounds.
-- This keeps the game from running out of memory in the tests made (Story Mode and Stage 1), but not every stage and situation has been tested.
+- While playing, a texture is shown in HD only if there is room for it, keeping a reserve for the rest of the game; otherwise the original is used. Characters have priority over backgrounds. The menu backgrounds are released before a stage loads, so they cost nothing in-game.
+- Arrange and Original Mode have textures with the same names but different pictures; each HD image is checked against the original before use, so the two modes never get mixed up.
+- This keeps the game from running out of memory in the tests made, but not every stage and situation has been tested.
 
 ---
 
 ## Unlock everything and cheats (experimental)
 
-The launcher (F1, or L3 + R3 on a controller) has a **Cheats** page with these switches, all off by default and all **experimental**:
+The launcher and the options menu (F1, or L3 + R3 on a controller) have a **Cheats (experimental)** page with these switches, all off by default:
 
 - **Unlock everything** opens the two secret witches and the secret difficulty in both modes, without playing for them.
 - **Cheat: invincible** makes your witch take no damage.
@@ -199,7 +210,7 @@ Every installed translation shows up under **Game language**. The Brazilian Port
 2. Edit or upscale the ones you want (Gigapixel, waifu2x, Photoshop...).
 3. Either:
    - put each file in `game\Data\` in the same folder it had in `texture_dump\` (for example `texture_dump\TEXTURE\XBOX\TW360_MAIN_TITLE_BG.png` → `game\Data\TEXTURE\XBOX\TW360_MAIN_TITLE_BG.png`), or
-   - put all of them, in any layout, in a folder in `game\mods\` and choose it under **HD textures** (a texture pack). Packs use only character art and backgrounds, for the memory reasons above.
+   - put all of them, in any layout, in a folder in `game\mods\` and choose it under **HD textures** (a texture pack). Packs use only the textures listed in [What is in HD](#hd-textures-experimental), for the memory reasons above.
 4. Start the game. It accepts PNG, JPG, TGA or BMP and names with an upscaler suffix (`TW360_MAIN_TITLE_BG-gigapixel-2x.png`), fixes sizes that are not an exact multiple, puts the transparency back when the upscaler dropped it, and keeps a converted copy that is redone when your file changes.
 
 In a texture pack, an upscale is used only if it still looks like the original texture, so two textures with the same name (one for each mode) never get mixed up. A redrawn picture is different on purpose: name it exactly like the texture (`EVBG_008.png`, no suffix) and it is used as long as its size is a multiple of the original's.

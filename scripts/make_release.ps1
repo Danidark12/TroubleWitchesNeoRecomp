@@ -104,8 +104,9 @@ L ("  $kept textures kept, $skipped not used by the pack")
 Trouble Witches Neo! Recomp - HD textures (EXPERIMENTAL)
 
 Upscaled character art and backgrounds. Unzip into the game folder (the one with twneo.exe), so
-this folder ends up in game\mods. Then open the options menu (F1 or L3 + R3), set
-"HD textures" to "HD Textures (experimental)" and restart the game.
+this folder ends up in game\mods. Then, in the launcher (or the options menu, F1 or L3 + R3),
+set "HD textures" to "HD Textures (experimental)" and press PLAY (in-game: restart the game).
+Original Mode keeps its original in-game sprites on purpose; only its drawn art is HD.
 
 The game has only 480 MB of memory, as on the Xbox 360. The game uses an HD texture only while
 there is room for it and keeps the original otherwise, but HD textures are still in testing and
