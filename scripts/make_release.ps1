@@ -44,6 +44,10 @@ New-Item -ItemType Directory -Force -Path $rel | Out-Null
 Copy-Item (Join-Path $root 'tools\installer\INSTALL.bat') $rel
 New-Item -ItemType Directory -Force -Path (Join-Path $rel 'installer') | Out-Null
 Copy-Item (Join-Path $root 'tools\installer\install.ps1') (Join-Path $rel 'installer')
+Copy-Item (Join-Path $root 'tools\installer\prepare.bat') (Join-Path $rel 'installer')
+# RecompLauncher: its file at the top of the zip, and the release the setup step builds for.
+Copy-Item (Join-Path $root 'recomplauncher.json') $rel
+[IO.File]::WriteAllText((Join-Path $rel 'installer\build_version.txt'), $Version)
 Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD_PARTY_NOTICES.md') $rel
 Copy-Item (Join-Path $root 'tools\gamecontrollerdb.txt'), (Join-Path $root 'tools\gamecontrollerdb.LICENSE') $rel
 Copy-Tree (Join-Path $root 'fonts') (Join-Path $rel 'fonts')

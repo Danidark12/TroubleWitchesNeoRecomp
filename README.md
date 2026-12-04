@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/banner.jpg" width="100%" alt="Trouble Witches Neo! Recompiled"></p>
 
+<p align="center"><a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a></p>
+
 # Trouble Witches Neo! Recomp
 
 A native Windows PC version of the Xbox 360 (XBLA) shoot 'em up **Trouble Witches Neo!** (title ID `584109B8`), made by **static recompilation** with [ReXGlue](https://github.com/rexglue/rexglue-sdk). The DLC character **Luca** ("Game Add-on Luca") is supported.
@@ -46,6 +48,8 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 5. Play.
 
 Everything else the program needs (options menu font, controller database, languages) comes ready in the zip: nothing more is downloaded or unpacked during the install.
+
+**With [RecompLauncher](https://recomplauncher.com):** install the game from its catalog, pick your two files on the setup screen (tick *Microsoft Visual Studio Build Tools* if your PC doesn't have them) and press Play. The launcher runs the same installer without any windows, keeps your saves backed up and shows the main video settings on the game's page.
 
 If something goes wrong, `install_log.txt` in the game folder tells what happened. You can run `INSTALL.bat` again at any time (for example to add the DLC later); your saves are never touched.
 
