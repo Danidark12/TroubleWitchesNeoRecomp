@@ -30,7 +30,7 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 ## Installing
 
 **You need:**
-- Windows 10 or 11, 64-bit, and about 12 GB of free disk space for the first install (most of it is Microsoft's build tools; the game itself takes about 2 GB).
+- Windows 10 or 11, 64-bit (for Linux, see [below](#linux-x86-64)), and about 12 GB of free disk space for the first install (most of it is Microsoft's build tools; the game itself takes about 2 GB).
 - Your two game files in GOD/STFS format (no extension, long hexadecimal names):
   - the game, about **990 MB**, usually in `584109B8\000D0000\`;
   - optionally the Luca DLC, **60 KB**, usually in `584109B8\00000002\`.
@@ -52,6 +52,19 @@ Everything else the program needs (options menu font, controller database, langu
 **With [RecompLauncher](https://recomplauncher.com):** install the game from its catalog, pick your two files on the setup screen (tick *Microsoft Visual Studio Build Tools* if your PC doesn't have them) and press Play. The launcher runs the same installer without any windows, keeps your saves backed up and shows the main video settings on the game's page.
 
 If something goes wrong, `install_log.txt` in the game folder tells what happened. You can run `INSTALL.bat` again at any time (for example to add the DLC later); your saves are never touched.
+
+### Linux (x86-64)
+
+**You need:** a 64-bit Linux with glibc 2.38 or newer (Ubuntu 24.04, Fedora 39, Arch and newer), a Vulkan graphics driver, about 4 GB of free disk space, and these build tools: **clang 20 or newer**, **cmake**, **ninja** and **python3**. For example:
+- Ubuntu / Debian: `sudo apt install clang-20 cmake ninja-build python3`
+- Fedora: `sudo dnf install clang cmake ninja-build python3`
+- Arch / SteamOS (in a [Distrobox](https://distrobox.it/) container on the Steam Deck): `sudo pacman -S --needed clang cmake ninja python`
+
+**Steps:**
+1. Download `TroubleWitchesNeoRecomp-<version>-linux-x64.tar.gz` from [Releases](../../releases) and unpack it where you want the game: `tar xf TroubleWitchesNeoRecomp-*-linux-x64.tar.gz`
+2. In a terminal, in the `TroubleWitchesNeoRecomp` folder, run **`./INSTALL.sh`** and pick your two game files (a file dialog opens if `zenity` or `kdialog` is installed; otherwise type or drag the paths). You can also pass them: `./INSTALL.sh --game <game file> --dlc <DLC file>`. A folder with the game already extracted (the one with `default.xex`) works too.
+3. Wait while it extracts and recompiles the game (10 to 30 minutes).
+4. Play from **Trouble Witches Neo!** in your applications menu, or run `./twneo` in the folder.
 
 ---
 
@@ -235,9 +248,12 @@ For players, `INSTALL.bat` does all of this. For developers:
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Sdk C:\path\to\rexglue-sdk
 ```
 
+On Linux: clang 20+, CMake and Ninja, the ReXGlue SDK built for Linux, then `cmake --preset linux-amd64 -DCMAKE_PREFIX_PATH=<sdk>` and `cmake --build --preset linux-amd64-release`.
+
 **Making a release:** `scripts\MAKE_RELEASE.bat` (or `make_release.ps1 -Version 1.0.0 -Sdk <sdk> -Textures <upscaled textures folder>`) creates in `out\release\`:
 - `TroubleWitchesNeoRecomp-<version>-windows-x64.zip`: installer, project source, ReXGlue SDK, Brazilian Portuguese and the menu font. No game files and no recompiled game code.
 - `TroubleWitchesNeoRecomp-<version>-HD-Textures-EXPERIMENTAL.zip`: only the textures the HD pack uses (listed in `tools/hd_textures_list.txt`).
+- On Linux, `scripts/make_release_linux.sh --version <version> --sdk <ReXGlue SDK for Linux>` makes `TroubleWitchesNeoRecomp-<version>-linux-x64.tar.gz` the same way (installer `INSTALL.sh`, project source, ReXGlue SDK for Linux, languages, font). The HD pack zip is the same for both systems.
 
 **Project layout:**
 - `twneo_manifest.toml`: recompiler settings, including the jump-table and `setjmp`/`longjmp` fixes.
@@ -245,7 +261,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Sdk C:\path\to\rexgl
   - `twneo_hooks.cpp`: sign-in, profiles and the PRESS START fix.
   - `twneo_menu.cpp`, `twneo_menu_lang.cpp`: launcher and options menu, achievements window, menu languages.
   - `twneo_mods.cpp`: loose-file loader, translations, texture dump, texture replacement and the HD memory guard.
-- `tools/installer/`: the end-user installer (STFS extraction, build tools, recompilation).
+- `tools/installer/`: the end-user installers: `install.ps1` (Windows) and `install.sh` + `stfs_extract.py` (Linux): STFS extraction, build tools, recompilation.
 - `translations/`: languages bundled with the release, their source text and tools.
 - `thirdparty/`: libmspack (LZX, for the game's `.PACK` archives) and stb_image.
 

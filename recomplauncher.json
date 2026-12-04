@@ -8,8 +8,16 @@
       "id": "game",
       "label": "Your Trouble Witches Neo! for Xbox 360 (Xbox Live Arcade, GOD/STFS file of about 990 MB, title 584109B8).",
       "help": "It has no file type and a long hexadecimal name, in the 584109B8\\000D0000 folder.",
-      "formats": [{ "type": "file" }],
-      "check": { "ids": ["584109B8"] }
+      "formats": [
+        {
+          "type": "file"
+        }
+      ],
+      "check": {
+        "ids": [
+          "584109B8"
+        ]
+      }
     },
     {
       "id": "dlc1",
@@ -17,33 +25,65 @@
       "help": "Optional: it adds Luca. It's in the 584109B8\\00000002 folder.",
       "role": "dlc",
       "optional": true,
-      "formats": [{ "type": "file" }],
-      "check": { "ids": ["584109B8"] }
+      "formats": [
+        {
+          "type": "file"
+        }
+      ],
+      "check": {
+        "ids": [
+          "584109B8"
+        ]
+      }
     }
   ],
   "prepare": {
-    "program": ["installer/prepare.bat"],
+    "program": [
+      "installer/prepare.bat",
+      "installer/prepare.sh"
+    ],
     "label": "Recompiling the game on your PC (15 to 40 minutes the first time)",
-    "env": { "TWNEO_GAME": "{input:game}", "TWNEO_DLC1": "{input:dlc1}" },
-    "done": ["{install}/twneo.exe"],
+    "env": {
+      "TWNEO_GAME": "{input:game}",
+      "TWNEO_DLC1": "{input:dlc1}"
+    },
+    "done": [
+      "{install}/built_version.txt"
+    ],
     "keeps_copy": true,
     "options": [
       {
         "id": "vs_build_tools",
         "label": "Microsoft Visual Studio Build Tools",
         "note": "Needed to build the game on your PC: installed if this PC doesn't have them (about 6 GB, Windows may ask for permission).",
-        "os": ["windows"],
-        "args": ["--accept-vs-license"],
-        "license": { "name": "Microsoft Visual Studio license terms", "url": "https://visualstudio.microsoft.com/license-terms/" }
+        "os": [
+          "windows"
+        ],
+        "args": [
+          "--accept-vs-license"
+        ],
+        "license": {
+          "name": "Microsoft Visual Studio license terms",
+          "url": "https://visualstudio.microsoft.com/license-terms/"
+        }
       }
     ]
   },
-  "start": { "program": ["twneo.exe"] },
+  "start": {
+    "program": [
+      "twneo.exe",
+      "twneo"
+    ]
+  },
   "config": [
     {
       "id": "main",
       "format": "toml",
-      "file": [{ "path": "{install}/twneo.toml" }],
+      "file": [
+        {
+          "path": "{install}/twneo.toml"
+        }
+      ],
       "ensure": {
         "kernel/license_mask": "1",
         "title/game_root": "'game'",
@@ -57,46 +97,128 @@
       "label": "Resolution",
       "help": "What the game draws at. 720p is the console's own; 1440p is sharp on a 1080p screen. 4K needs a fast graphics card.",
       "choices": [
-        { "label": "720p", "set": { "gpu/resolution_scale_x": "1", "gpu/resolution_scale_y": "1" } },
-        { "label": "1440p", "set": { "gpu/resolution_scale_x": "2", "gpu/resolution_scale_y": "2" } },
-        { "label": "4K", "set": { "gpu/resolution_scale_x": "3", "gpu/resolution_scale_y": "3" } }
+        {
+          "label": "720p",
+          "set": {
+            "gpu/resolution_scale_x": "1",
+            "gpu/resolution_scale_y": "1"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "gpu/resolution_scale_x": "2",
+            "gpu/resolution_scale_y": "2"
+          }
+        },
+        {
+          "label": "4K",
+          "set": {
+            "gpu/resolution_scale_x": "3",
+            "gpu/resolution_scale_y": "3"
+          }
+        }
       ],
-      "defaults": { "gpu/resolution_scale_x": "1", "gpu/resolution_scale_y": "1" }
+      "defaults": {
+        "gpu/resolution_scale_x": "1",
+        "gpu/resolution_scale_y": "1"
+      }
     },
     {
       "id": "antialiasing",
       "label": "Anti-aliasing",
       "help": "Smooths jagged edges. Strong FXAA smooths more and blurs a little more.",
       "choices": [
-        { "label": "Off", "set": { "gpu.xenos/swap_post_effect": "'none'" } },
-        { "label": "FXAA", "set": { "gpu.xenos/swap_post_effect": "'fxaa'" } },
-        { "label": "FXAA (strong)", "set": { "gpu.xenos/swap_post_effect": "'fxaa_extreme'" } }
+        {
+          "label": "Off",
+          "set": {
+            "gpu.xenos/swap_post_effect": "'none'"
+          }
+        },
+        {
+          "label": "FXAA",
+          "set": {
+            "gpu.xenos/swap_post_effect": "'fxaa'"
+          }
+        },
+        {
+          "label": "FXAA (strong)",
+          "set": {
+            "gpu.xenos/swap_post_effect": "'fxaa_extreme'"
+          }
+        }
       ],
-      "defaults": { "gpu.xenos/swap_post_effect": "'none'" }
+      "defaults": {
+        "gpu.xenos/swap_post_effect": "'none'"
+      }
     },
     {
       "id": "filtering",
       "label": "Texture filtering",
       "help": "Keeps stage floors and walls sharp at shallow angles. Costs next to nothing.",
       "choices": [
-        { "label": "Game's own", "set": { "gpu/anisotropic_override": "-1" } },
-        { "label": "Off", "set": { "gpu/anisotropic_override": "0" } },
-        { "label": "2x", "set": { "gpu/anisotropic_override": "2" } },
-        { "label": "4x", "set": { "gpu/anisotropic_override": "3" } },
-        { "label": "8x", "set": { "gpu/anisotropic_override": "4" } },
-        { "label": "16x", "set": { "gpu/anisotropic_override": "5" } }
+        {
+          "label": "Game's own",
+          "set": {
+            "gpu/anisotropic_override": "-1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "gpu/anisotropic_override": "0"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "gpu/anisotropic_override": "2"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "gpu/anisotropic_override": "3"
+          }
+        },
+        {
+          "label": "8x",
+          "set": {
+            "gpu/anisotropic_override": "4"
+          }
+        },
+        {
+          "label": "16x",
+          "set": {
+            "gpu/anisotropic_override": "5"
+          }
+        }
       ],
-      "defaults": { "gpu/anisotropic_override": "3" }
+      "defaults": {
+        "gpu/anisotropic_override": "3"
+      }
     },
     {
       "id": "fullscreen",
       "label": "Fullscreen",
       "help": "Play in fullscreen or in a window.",
       "choices": [
-        { "label": "On", "set": { "ui/fullscreen": "true" } },
-        { "label": "Off (windowed)", "set": { "ui/fullscreen": "false" } }
+        {
+          "label": "On",
+          "set": {
+            "ui/fullscreen": "true"
+          }
+        },
+        {
+          "label": "Off (windowed)",
+          "set": {
+            "ui/fullscreen": "false"
+          }
+        }
       ],
-      "defaults": { "ui/fullscreen": "true" }
+      "defaults": {
+        "ui/fullscreen": "true"
+      }
     }
   ],
   "saves": [
@@ -105,14 +227,36 @@
     "{install}/user/achievements"
   ],
   "folders": {
-    "game": [{ "path": "{install}/game" }],
-    "logs": [{ "path": "{install}/logs" }],
-    "mods": [{ "path": "{install}/game/mods" }]
+    "game": [
+      {
+        "path": "{install}/game"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}/logs"
+      }
+    ],
+    "mods": [
+      {
+        "path": "{install}/game/mods"
+      }
+    ]
   },
   "actions": [
-    { "id": "mods", "label": "Open Mods Folder", "help": "Translations and texture packs go here, one folder each.", "open": "mods" }
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "help": "Translations and texture packs go here, one folder each.",
+      "open": "mods"
+    }
   ],
   "system": {
-    "windows": { "version": "10" }
+    "windows": {
+      "version": "10"
+    },
+    "linux": {
+      "glibc": "2.38"
+    }
   }
 }
