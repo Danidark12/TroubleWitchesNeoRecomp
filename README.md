@@ -136,7 +136,7 @@ An optional pack with AI-upscaled (2x) **character art and backgrounds** is avai
 
 How it works and why it is experimental:
 - The game has only **480 MB of memory**, like the console, and a 2x texture takes 4 times the memory of the original. Not everything fits.
-- The pack therefore contains only the art that matters most: **character art** (portraits, the HUD face, story characters, the shop clerk, bosses, character select) **story and stage backgrounds**, and the backgrounds of the title screens, the main menu and the art beside Original Mode's screen. Effects, the other menus, logos and text stay original, and in Original Mode the in-game sprites of the witches and bosses stay original too.
+- The pack therefore contains only the art that matters most: **character art** (portraits, the HUD face, story characters, the shop clerk, bosses, character select) **story and stage backgrounds**, and the backgrounds of the title screens, the main menu and the art beside Original Mode's screen, and Original Mode's character select icons. Effects, the other menus, logos and text stay original, and in Original Mode the in-game sprites of the witches and bosses stay original too.
 - While playing, a texture is shown in HD only if there is room for it, keeping a reserve for the rest of the game; otherwise the original is used. Characters have priority over backgrounds.
 - This keeps the game from running out of memory in the tests made (Story Mode and Stage 1), but not every stage and situation has been tested.
 

@@ -132,7 +132,7 @@ enum class Tier { kNone, kCharacter, kBackground };
 Tier TextureTier(const std::string& rel) {
   // rel uses '/' between folders.
   static const std::regex character(
-      R"(.*EVENT_CHARA/(GT|N[EJ]|EVENT_SHOP).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+BUP)"
+      R"(.*EVENT_CHARA/(GT|N[EJ]|EVENT_SHOP).*|(.*/)?(PLAYER\d+(_\dP)?|TW360_SELECT_PC\d+[BTM](_TRY)?(_E)?|AC_SELECT_CHRPC\d+(BUP|SOZAI(_E)?))"
       R"(|EYECATCH_CHR_STAGE\d+|CLEAR_RESULT_PC\d+_CUT|END_PC\d+_CUT\d+|BOSS\d+(_CHR\d*)?|ARCADE_BOSS\d+|M_BOSS\d+)"
       R"(|SECRET_OPEN_PC\d+|STAFF_PC\d+|STAFF_1P_CUT\d+|\d*STAFF_\d+)\.BMP)",
       std::regex::icase);
@@ -142,7 +142,7 @@ Tier TextureTier(const std::string& rel) {
   // screen are HD (as backgrounds, with the same memory reserve); the other menu backgrounds stay
   // original.
   static const std::regex menu_art(
-      R"((.*/)?(TW360_MAIN_MENU_BG|TW360_MAIN_TITLE_BG|AC_TITLE_BG|AC_TITLE_BG_CHR|TW360_AC_FRAME_?\d+)\.BMP)",
+      R"((.*/)?(TW360_MAIN_MENU_BG|TW360_MAIN_TITLE_BG|TW360_MODE_TITLE_BG|AC_TITLE_BG|AC_TITLE_BG_CHR|TW360_AC_FRAME_?\d+)\.BMP)",
       std::regex::icase);
   static const std::regex menu(R"((.*/)?(TW360_.*_BG\d*|AC_TITLE_BG.*)\.BMP)", std::regex::icase);
   // Original Mode: only the drawn art; the in-game sprites of the witches and bosses stay original.
