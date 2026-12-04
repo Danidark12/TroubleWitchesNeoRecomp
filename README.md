@@ -55,6 +55,9 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 
 ### Linux (x86-64)
 
+> [!WARNING]
+> **Linux support is untested and not guaranteed.** I don't have a Linux PC (or a Steam Deck) to test the game, and I don't know the system well. The Linux build was only checked in a virtual machine (it installs, recompiles and reaches the title screen), not played on real hardware. If something doesn't work, please open an [issue](../../issues) with your distro and the log from the `logs` folder; help from Linux users is very welcome.
+
 **You need:** a 64-bit Linux with glibc 2.38 or newer (Ubuntu 24.04, Fedora 39, Arch and newer), a Vulkan graphics driver, about 4 GB of free disk space, and these build tools: **clang 20 or newer**, **cmake**, **ninja** and **python3**. For example:
 - Ubuntu / Debian: `sudo apt install clang-20 cmake ninja-build python3`
 - Fedora: `sudo dnf install clang cmake ninja-build python3`
@@ -65,6 +68,16 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 2. In a terminal, in the `TroubleWitchesNeoRecomp` folder, run **`./INSTALL.sh`** and pick your two game files (a file dialog opens if `zenity` or `kdialog` is installed; otherwise type or drag the paths). You can also pass them: `./INSTALL.sh --game <game file> --dlc <DLC file>`. A folder with the game already extracted (the one with `default.xex`) works too.
 3. Wait while it extracts and recompiles the game (10 to 30 minutes).
 4. Play from **Trouble Witches Neo!** in your applications menu, or run `./twneo` in the folder.
+
+### Steam Deck (untested)
+
+SteamOS has no build tools, so there is a separate installer that does everything inside a [Distrobox](https://distrobox.it/) container (included in SteamOS 3.5 and newer; SteamOS itself is not changed):
+1. In **Desktop Mode**, download the Linux `.tar.gz` from [Releases](../../releases) and unpack it somewhere in your home folder (for example `~/Games`). Copy your game files to the Deck too (home folder, SD card or USB drive all work).
+2. Right-click **`INSTALL_STEAMDECK.sh`** > **Run in Konsole**. Select the game file (about 990 MB) and the Luca DLC (60 KB) in the window that opens (hold Ctrl to pick both).
+3. Wait: the first time it downloads the build container (about 600 MB) and then recompiles the game (20 to 50 minutes in total). It needs an internet connection and about 6 GB of free space.
+4. The game is added to Steam as a non-Steam game (`TroubleWitchesNeo.sh`; you can rename it in its properties). Go back to **Game Mode** and play from your library. The Deck controls work like an Xbox controller; the settings menu opens with **L3 + R3**.
+
+If your SteamOS is too old for the built program, the game automatically runs inside the container instead. To remove everything later: delete the game folder and run `distrobox rm twneo-build` in Konsole.
 
 ---
 
@@ -261,7 +274,7 @@ On Linux: clang 20+, CMake and Ninja, the ReXGlue SDK built for Linux, then `cma
   - `twneo_hooks.cpp`: sign-in, profiles and the PRESS START fix.
   - `twneo_menu.cpp`, `twneo_menu_lang.cpp`: launcher and options menu, achievements window, menu languages.
   - `twneo_mods.cpp`: loose-file loader, translations, texture dump, texture replacement and the HD memory guard.
-- `tools/installer/`: the end-user installers: `install.ps1` (Windows) and `install.sh` + `stfs_extract.py` (Linux): STFS extraction, build tools, recompilation.
+- `tools/installer/`: the end-user installers: `install.ps1` (Windows) and `install.sh` + `stfs_extract.py` (Linux) and `INSTALL_STEAMDECK.sh` (Steam Deck, builds in a Distrobox container): STFS extraction, build tools, recompilation.
 - `translations/`: languages bundled with the release, their source text and tools.
 - `thirdparty/`: libmspack (LZX, for the game's `.PACK` archives) and stb_image.
 

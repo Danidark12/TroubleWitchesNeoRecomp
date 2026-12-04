@@ -38,10 +38,10 @@ rm -rf "$rel"
 mkdir -p "$pkg/installer" "$pkg/project" "$pkg/sdk"
 
 # Installer and documents
-cp "$root/tools/installer/INSTALL.sh" "$pkg/"
+cp "$root/tools/installer/INSTALL.sh" "$root/tools/installer/INSTALL_STEAMDECK.sh" "$pkg/"
 cp "$root/tools/installer/install.sh" "$root/tools/installer/prepare.sh" \
    "$root/tools/installer/stfs_extract.py" "$root/tools/installer/icon.png" "$pkg/installer/"
-chmod +x "$pkg/INSTALL.sh" "$pkg/installer/install.sh" "$pkg/installer/prepare.sh"
+chmod +x "$pkg/INSTALL.sh" "$pkg/INSTALL_STEAMDECK.sh" "$pkg/installer/install.sh" "$pkg/installer/prepare.sh"
 # RecompLauncher: its file at the top, and the release the setup step builds for
 cp "$root/recomplauncher.json" "$pkg/"
 printf '%s' "$version" > "$pkg/installer/build_version.txt"
