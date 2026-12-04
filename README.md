@@ -202,6 +202,8 @@ Every installed translation shows up under **Game language**. The Brazilian Port
    - put all of them, in any layout, in a folder in `game\mods\` and choose it under **HD textures** (a texture pack). Packs use only character art and backgrounds, for the memory reasons above.
 4. Start the game. It accepts PNG, JPG, TGA or BMP and names with an upscaler suffix (`TW360_MAIN_TITLE_BG-gigapixel-2x.png`), fixes sizes that are not an exact multiple, puts the transparency back when the upscaler dropped it, and keeps a converted copy that is redone when your file changes.
 
+In a texture pack, an upscale is used only if it still looks like the original texture, so two textures with the same name (one for each mode) never get mixed up. A redrawn picture is different on purpose: name it exactly like the texture (`EVBG_008.png`, no suffix) and it is used as long as its size is a multiple of the original's.
+
 To share a mod, distribute only the files you made.
 
 ---

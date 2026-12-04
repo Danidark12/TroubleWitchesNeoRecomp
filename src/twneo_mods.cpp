@@ -622,11 +622,25 @@ bool PreparePack(uint8_t* base, uint32_t id, const std::string& rel) {
       fresh &= std::filesystem::last_write_time(cache, ec) >= std::filesystem::last_write_time(f, ec);
     if (fresh) return true;
   }
-  // The candidate closest to the original; none if even that one is a different picture.
-  constexpr double kMaxScore = 20.0;
+  // A file named exactly like the texture (EVBG_008.png) is a deliberate replacement, such as a
+  // redrawn picture: it is used when its shape fits, whatever it shows.
   const std::filesystem::path* best = nullptr;
+  for (const auto& f : it->second) {
+    if (Lower(f.stem().string()) != it->first) continue;
+    Img orig;
+    int w, h, n;
+    if (!OriginalImage(base, id, orig) || !stbi_info(f.string().c_str(), &w, &h, &n)) continue;
+    const int k = int(std::lround(double(w) / orig.w));
+      if (k >= 1 && std::abs(w - orig.w * k) <= k * 2 && std::abs(h - orig.h * k) <= k * 2) {
+      best = &f;
+      break;
+    }
+  }
+  // Otherwise the candidate closest to the original; none if even that one is a different picture.
+  constexpr double kMaxScore = 20.0;
   double best_score = kMaxScore;
   for (const auto& f : it->second) {
+    if (best && Lower(best->stem().string()) == it->first) break;
     const double score = MatchScore(base, id, f);
     if (score <= best_score) { best_score = score; best = &f; }
   }
