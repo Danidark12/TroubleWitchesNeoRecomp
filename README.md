@@ -4,9 +4,9 @@
 
 # Trouble Witches Neo! Recomp
 
-A native Windows PC version of the Xbox 360 (XBLA) shoot 'em up **Trouble Witches Neo!** (title ID `584109B8`), made by **static recompilation** with [ReXGlue](https://github.com/rexglue/rexglue-sdk). The DLC character **Luca** ("Game Add-on Luca") is supported.
+A native PC version for **Windows and Linux** (including Steam Deck) of the Xbox 360 (XBLA) shoot 'em up **Trouble Witches Neo!** (title ID `584109B8`), made by **static recompilation** with [ReXGlue](https://github.com/rexglue/rexglue-sdk). The DLC character **Luca** ("Game Add-on Luca") is supported.
 
-It is not an emulator. The game's PowerPC code is translated into C++ and compiled into a normal Windows program, which runs the game natively with modern graphics, controllers and options.
+It is not an emulator. The game's PowerPC code is translated into C++ and compiled into a normal Windows or Linux program, which runs the game natively with modern graphics, controllers and options.
 
 > **No game files are included.** You need your own copy of the game in the Xbox 360 GOD/STFS format, and of the DLC if you want Luca. The installer recompiles the game **on your PC** from your files; nothing is downloaded from or uploaded to anywhere.
 
@@ -15,7 +15,7 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
   <img src="docs/screenshots/title.jpg" width="49%" alt="Arrange 360 Mode title menu">
 </p>
 
-- [Installing](#installing)
+- [Installing](#installing) (Windows · [Linux](#linux-x86-64) · [Steam Deck](#steam-deck-untested))
 - [Screenshots](#screenshots)
 - [Improvements over the Xbox 360 version](#improvements-over-the-xbox-360-version)
 - [Fixes for problems found on emulators](#fixes-for-problems-found-on-emulators)
@@ -150,7 +150,7 @@ These problems happen with the game on emulators (such as Xenia). This version f
 - **Online features:** Xbox LIVE co-op, online leaderboards and replay downloads. Xbox LIVE for this game no longer exists. The LEADERBOARDS menus answer "disconnected", and the Xbox LIVE menu item answers that the profile is not allowed to use it.
 - **SMAA and MSAA:** the graphics engine of ReXGlue only offers FXAA. For the smoothest image, use the 2x or 3x internal resolution, which is supersampling (stronger than MSAA), together with FXAA.
 - **Every texture in HD at the same time:** the game has only 480 MB of memory, like the Xbox 360, and an HD texture takes 4 times more. See below.
-- **Other operating systems:** only Windows x64 is supported for now.
+- **Other operating systems:** Windows x64 and Linux x64 (including Steam Deck, experimental and untested). There is no macOS or Android version.
 
 In Brazilian Portuguese a few images are still in English: menu item names (such as ARRANGE 360 MODE), card and stage titles, and the character descriptions on the select screens.
 
