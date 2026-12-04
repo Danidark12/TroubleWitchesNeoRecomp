@@ -781,8 +781,7 @@ void TwneoClearGameAchievements() {
   }
 }
 
-void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score,
-                      bool infinite_magic) {
+void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int money, int score) {
   uint8_t* base = g_base.load();
   if (!base) return;
   constexpr uint32_t kSecretCharacters = 0x828DBB38;  // "Secret Char Open": 0 save, 2 both open
@@ -790,25 +789,9 @@ void TwneoApplyCheats(bool unlock_all, bool invincible, bool infinite_lives, int
   constexpr uint32_t kInvincible = 0x828DBA9F;        // "Player MUTEKI!" (byte)
   constexpr uint32_t kLives = 0x828D5DD4;             // hearts of player 1 and 2 (int32 each)
   constexpr uint32_t kGold = 0x828D5D7C;              // gold of player 1 and 2 (uint32 each)
-  constexpr uint32_t kMagic = 0x828D5CE8;             // magic gauge of player 1 and 2 (float)
   constexpr uint32_t kScore = 0x828D5D88;             // score of player 1 and 2 (int64 each)
   constexpr int kFactor[] = {1, 2, 5, 10};
   static bool unlock_set = false, invincible_set = false;
-  // Infinite magic: the gauge that slows the bullets (the barrier) never goes down.
-  static float magic[2] = {0, 0};
-  for (int p = 0; p < 2; ++p) {
-    uint32_t bits = Load32(base, kMagic + 4 * p);
-    float v;
-    std::memcpy(&v, &bits, 4);
-    if (!(v >= 0.0f && v <= 10000.0f)) continue;
-    // The gauge drains a little each frame; a big drop is a new run (another witch, another max).
-    if (infinite_magic && v < magic[p] && magic[p] - v < 20.0f) {
-      std::memcpy(&bits, &magic[p], 4);
-      Store32(base, kMagic + 4 * p, bits);
-    } else {
-      magic[p] = v;
-    }
-  }
   if (unlock_all) {
     Store32(base, kSecretCharacters, 2);
     Store32(base, kSecretMode, 1);

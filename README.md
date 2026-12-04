@@ -151,7 +151,6 @@ The launcher (F1, or L3 + R3 on a controller) has these switches, all off by def
 - **Cheat: infinite lives** gives back a lost heart right away, so a run never ends.
 - **Cheat: money** multiplies the gold you pick up (x2, x5, x10) or keeps it always full (999999).
 - **Cheat: score** multiplies the points you earn (x2, x5, x10).
-- **Cheat: infinite magic** keeps the magic gauge full, so the barrier that slows the bullets never runs out. Bullets caught in the barrier turn into gold only when it ends, so with this on there is no gold from it.
 
 Unlock everything and invincibility use developer switches that SNK left in the game, with no menu to reach them. Your save is never changed, so turning a switch off undoes it. They have had little testing: if something behaves oddly, turn them off.
 
