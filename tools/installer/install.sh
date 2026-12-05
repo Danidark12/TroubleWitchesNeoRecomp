@@ -15,7 +15,8 @@ set -u
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-log="$root/install_log.txt"
+mkdir -p "$root/logs"
+log="$root/logs/install_log.txt"   # in logs/ so RecompLauncher reports include it
 : > "$log"
 
 TITLE_ID=584109B8
