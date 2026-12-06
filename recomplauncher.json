@@ -272,7 +272,7 @@
     {
       "id": "mods",
       "label": "Open Mods Folder",
-      "help": "Translations and texture packs go here, one folder each.",
+      "help": "Translations and texture packs go here, one folder each. The HD textures pack is a separate download: get the HD-Textures zip from github.com/Danidark12/TroubleWitchesNeoRecomp/releases, put its \"HD Textures (experimental)\" folder (in game\\mods inside the zip) here, then turn it on in the game with F1 > HD textures.",
       "open": "mods"
     }
   ],
