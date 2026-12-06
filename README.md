@@ -106,7 +106,7 @@ If your SteamOS is too old for the built program, the game automatically runs in
 - **Show FPS:** an optional frames-per-second counter in the corner.
 
 **Options menu and launcher**
-- A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**.
+- A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**. Settings chosen in the launcher apply when you press PLAY (for resolution and anti-aliasing the game restarts once by itself).
 - In **English, Brazilian Portuguese, Japanese and French**, with a full mouse, keyboard and controller interface.
 - **Skip logos:** the game opens directly on the "PRESS START" screen.
 - A **Cheats** page: unlock everything, invincibility, infinite lives, money and score multipliers.
@@ -143,6 +143,7 @@ These problems happen with the game on emulators (such as Xenia). This version f
 | "**You must sign in to Xbox LIVE**" when entering Arrange 360 Mode | The local profile is not signed in to Xbox LIVE. | The profile reports as signed in, so the message doesn't appear. |
 | **Trial mode** / missing DLC | No Xbox LIVE license. | The full license is given, and the DLC is installed from your own file. |
 | Achievements don't unlock | No Xbox LIVE profile. | Achievements are handled locally. |
+| The game **runs too fast** with V-Sync off or on 120/144 Hz screens | The game moves one step per frame, and the emulated vertical blank runs faster than 60 Hz with V-Sync off. | A built-in speed lock keeps the game at 60 FPS in every mode. |
 
 ---
 
