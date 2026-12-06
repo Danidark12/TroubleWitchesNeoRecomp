@@ -916,12 +916,22 @@ const AchText kAchTexts[] = {
 
 constexpr const char* kAchName = "conquistas";
 std::atomic<rex::kernel::INotificationBroadcaster*> g_ach_notify{nullptr};  // set while the game waits
+std::atomic<int64_t> g_ach_last_draw_ms{0};  // last frame the achievements window drew
+
+// Tells the game the achievements screen (a "system UI" for the game) is closed. The SDK calls
+// OnClose only when Draw returns false, not when the overlay is hidden (B / Esc, F6), so this also
+// runs from the controller poll once the window has stopped drawing. Without it the game keeps
+// waiting for the system UI to close: its menus stop answering and "quit to title" does nothing.
+void EndAchievementsUI() {
+  if (auto* n = g_ach_notify.exchange(nullptr)) n->BroadcastNotification(0x9, 0);  // XN_SYS_UI closed
+}
 
 class AchievementsWindow final : public rex::ui::DialogBase {
  public:
   void OnShow() override { prev_ = 0xFFFF; prev_keys_ = 0xFF; confirm_reset_ = false; }
   bool Draw(ImGuiIO& io) override {
     g_last_draw_ms.store(NowMs());
+    g_ach_last_draw_ms.store(NowMs());
     const float ui = io.DisplaySize.y / 720.0f;
     ImFont* font = MenuFont();
     if (font) ImGui::PushFont(font, 19.0f * ui); else ImGui::PushFont(nullptr, 13.0f * ui * 1.5f);
@@ -971,9 +981,7 @@ class AchievementsWindow final : public rex::ui::DialogBase {
     ImGui::PopFont();
     return true;
   }
-  void OnClose() override {
-    if (auto* n = g_ach_notify.exchange(nullptr)) n->BroadcastNotification(0x9, 0);  // XN_SYS_UI closed
-  }
+  void OnClose() override { EndAchievementsUI(); }
 
  private:
   void HandleScroll() {
@@ -1133,6 +1141,8 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   rex::hid::PadState s = r ? r->state : rex::hid::PadState{};
   // Presses the port makes itself: A on the storage questions (any port, the one that pressed
   // START answers them), START through the intro (player 1).
+  // The achievements window was closed (it stopped drawing): tell the game, see EndAchievementsUI.
+  if (g_ach_notify.load() && NowMs() - g_ach_last_draw_ms.load() > 500) EndAchievementsUI();
   if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
   if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives, g_cheat_money, g_cheat_score);
@@ -1195,6 +1205,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
 // until it closes (the game waits for that, as for any Xbox guide screen).
 u32 TwneoShowAchievementsUI(u32 /*user_index*/) {
   auto* notify = &rex::kernel::GetCurrent().GetNotificationBroadcaster();
+  g_ach_last_draw_ms.store(NowMs());  // the window gets a moment to appear before it counts as closed
   g_ach_notify.store(notify);
   notify->BroadcastNotification(0x9, 1);  // XN_SYS_UI open
   ShowAchievementsWindow();
