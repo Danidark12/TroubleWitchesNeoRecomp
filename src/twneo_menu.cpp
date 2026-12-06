@@ -78,7 +78,6 @@ int g_cheat_score = 0;   // 0 normal, 1 x2, 2 x5, 3 x10
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
-int g_speed_lock = 0;       // game speed lock: 0 auto, 1 always, 2 off (twneo_pacing.cpp)
 bool g_show_fps = false;    // FPS counter in the corner
 
 std::filesystem::path PrefsFile() {
@@ -138,7 +137,6 @@ void LoadPrefs() {
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
-    if (k == "speedlock") g_speed_lock = v == "on" ? 1 : v == "off" ? 2 : 0;
     if (k == "showfps") g_show_fps = (v == "on");
   }
 }
@@ -155,7 +153,6 @@ void SavePrefs() {
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
-  f << "speedlock " << (g_speed_lock == 1 ? "on" : g_speed_lock == 2 ? "off" : "auto") << "\n";
   f << "showfps " << (g_show_fps ? "on" : "off") << "\n";
 }
 
@@ -308,38 +305,38 @@ std::vector<Option> BuildOptions() {
        false,
        {{{"Yes", "Sim"}, nullptr, "skipintro", nullptr, nullptr},
         {{"No", "Não"}, nullptr, "skipintro", nullptr, nullptr}}},
-      {{"Unlock everything (experimental)", "Desbloquear tudo (experimental)"},
-       {"Experimental. Opens the two secret witches and the secret difficulty in both modes, without playing for "
+      {{"Unlock everything", "Desbloquear tudo"},
+       {"Opens the two secret witches and the secret difficulty in both modes, without playing for "
         "them. Your save is not changed: Off locks them again.",
-        "Experimental. Libera as duas bruxas secretas e a dificuldade secreta nos dois modos, sem precisar "
+        "Libera as duas bruxas secretas e a dificuldade secreta nos dois modos, sem precisar "
         "conquistar. Seu save não é alterado: Desligado bloqueia de novo."},
        false,
        {{{"Off", "Desligado"}, nullptr, "unlockall", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "unlockall", nullptr, nullptr}}},
-      {{"Cheat: invincible (experimental)", "Trapaça: invencível (experimental)"},
-       {"Experimental. Your witch takes no damage. Uses the game's own developer switch.",
-        "Experimental. Sua bruxa não leva dano. Usa a chave de desenvolvedor do próprio jogo."},
+      {{"Cheat: invincible", "Trapaça: invencível"},
+       {"Your witch takes no damage. Uses the game's own developer switch.",
+        "Sua bruxa não leva dano. Usa a chave de desenvolvedor do próprio jogo."},
        false,
        {{{"Off", "Desligado"}, nullptr, "invincible", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "invincible", nullptr, nullptr}}},
-      {{"Cheat: infinite lives (experimental)", "Trapaça: vidas infinitas (experimental)"},
-       {"Experimental. A heart you lose comes right back, so the game never ends.",
-        "Experimental. O coração perdido volta na hora, então o jogo nunca acaba."},
+      {{"Cheat: infinite lives", "Trapaça: vidas infinitas"},
+       {"A heart you lose comes right back, so the game never ends.",
+        "O coração perdido volta na hora, então o jogo nunca acaba."},
        false,
        {{{"Off", "Desligado"}, nullptr, "infinitelives", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "infinitelives", nullptr, nullptr}}},
-      {{"Cheat: money (experimental)", "Trapaça: dinheiro (experimental)"},
-       {"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).",
-        "Experimental. Multiplica o ouro que você pega, ou deixa sempre cheio (999999)."},
+      {{"Cheat: money", "Trapaça: dinheiro"},
+       {"Multiplies the gold you pick up, or keeps it always full (999999).",
+        "Multiplica o ouro que você pega, ou deixa sempre cheio (999999)."},
        false,
        {{{"Off", "Desligado"}, nullptr, "money", nullptr, nullptr},
         {{"x2", "x2"}, nullptr, "money", nullptr, nullptr},
         {{"x5", "x5"}, nullptr, "money", nullptr, nullptr},
         {{"x10", "x10"}, nullptr, "money", nullptr, nullptr},
         {{"Infinite", "Infinito"}, nullptr, "money", nullptr, nullptr}}},
-      {{"Cheat: score (experimental)", "Trapaça: pontos (experimental)"},
-       {"Experimental. Multiplies the points you earn.",
-        "Experimental. Multiplica os pontos que você ganha."},
+      {{"Cheat: score", "Trapaça: pontos"},
+       {"Multiplies the points you earn.",
+        "Multiplica os pontos que você ganha."},
        false,
        {{{"Off", "Desligado"}, nullptr, "score", nullptr, nullptr},
         {{"x2", "x2"}, nullptr, "score", nullptr, nullptr},
@@ -359,8 +356,8 @@ std::vector<Option> BuildOptions() {
        {{{"Player 1", "Jogador 1"}, nullptr, "kbplayer", nullptr, nullptr},
         {{"Player 2", "Jogador 2"}, nullptr, "kbplayer", nullptr, nullptr}}},
       {{"HD textures", "Texturas HD"},
-       {"Experimental. Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
-        "Experimental. Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
+       {"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
+        "Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
        true,
        TexturePackChoices()},
       {{"Internal resolution", "Resolução interna"},
@@ -397,15 +394,6 @@ std::vector<Option> BuildOptions() {
        false,
        {{{"Off (V-Sync)", "Desligado (V-Sync)"}, "gpu.vsync", "true", "gpu.frame_limit", "0"},
         {{"On", "Ligado"}, "gpu.vsync", "false", "gpu.frame_limit", "60"}}},
-      {{"Game speed lock", "Trava de velocidade"},
-       {"Keeps the game at 60 FPS, its original speed. Auto turns it on by itself when V-Sync is off or the "
-        "game runs too fast (screens above 60 Hz). Choose Always if the game still runs too fast.",
-        "Mantém o jogo a 60 quadros, a velocidade original. Automática liga sozinha com o V-Sync desligado ou "
-        "quando o jogo fica rápido demais (telas acima de 60 Hz). Escolha Sempre se o jogo ainda ficar rápido."},
-       false,
-       {{{"Auto (recommended)", "Automática (recomendado)"}, nullptr, "speedlock", nullptr, nullptr},
-        {{"Always", "Sempre"}, nullptr, "speedlock", nullptr, nullptr},
-        {{"Off", "Desligada"}, nullptr, "speedlock", nullptr, nullptr}}},
       {{"Show FPS", "Mostrar FPS"},
        {"Shows in a corner how many frames per second the game draws. At its normal speed it is 60.",
         "Mostra num canto quantos quadros por segundo o jogo desenha. Na velocidade normal são 60."},
@@ -431,7 +419,6 @@ int CurrentChoice(const Option& o) {
     if (std::strcmp(o.choices[0].value1, "money") == 0) return g_cheat_money;
     if (std::strcmp(o.choices[0].value1, "score") == 0) return g_cheat_score;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
-    if (std::strcmp(o.choices[0].value1, "speedlock") == 0) return g_speed_lock;
     if (std::strcmp(o.choices[0].value1, "showfps") == 0) return g_show_fps ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
@@ -584,7 +571,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
     const int rows = NumRows();
     if (cheats_page_)
       ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s",
-                         Txt{"Cheats (experimental)", "Trapaças (experimental)"}.get());
+                         Txt{"Cheats", "Trapaças"}.get());
     for (int r = 0; r < NumOptions(); ++r) {
       const int i = visible_[r];
       const Option& o = options_[i];
@@ -607,7 +594,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
 
     {
       const int row = NumOptions();
-      const Txt link = cheats_page_ ? Txt{"< Back", "< Voltar"} : Txt{"Cheats (experimental) >", "Trapaças (experimental) >"};
+      const Txt link = cheats_page_ ? Txt{"< Back", "< Voltar"} : Txt{"Cheats >", "Trapaças >"};
       if (ImGui::Selectable(link.get(), cursor_ == row)) {
         cursor_ = row;
         Activate(row);
@@ -736,7 +723,6 @@ class OptionsMenu final : public rex::ui::DialogBase {
       else if (std::strcmp(c.value1, "money") == 0) g_cheat_money = selected_[i];
       else if (std::strcmp(c.value1, "score") == 0) g_cheat_score = selected_[i];
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
-      else if (std::strcmp(c.value1, "speedlock") == 0) TwneoSetSpeedLock(g_speed_lock = selected_[i]);
       else if (std::strcmp(c.value1, "showfps") == 0) ShowFps(g_show_fps = selected_[i] == 1);
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
@@ -1224,7 +1210,6 @@ void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input) {
   g_ui = &ui;
   g_input = &input;
   LoadPrefs();
-  TwneoSetSpeedLock(g_speed_lock);
   auto r = ui.AddOverlays(kOverlays);
   std::fprintf(stderr, "[twneo] options menu %s\n", r ? "registered" : r.error().message.c_str());
   if (r && g_show_fps) ShowFps(true);

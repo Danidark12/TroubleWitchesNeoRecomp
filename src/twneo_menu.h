@@ -43,9 +43,7 @@ void TwneoNoteStartPress();
 /** Folder name (under game\\mods) of the active texture pack, or empty. In twneo_menu.cpp. */
 const std::string& TwneoActiveTexturePack();
 
-/** Game speed lock (keeps the game at 60 FPS): 0 auto, 1 always, 2 off. In twneo_pacing.cpp. */
-void TwneoSetSpeedLock(int mode);
 /** Frames the game drew in the last second, 0 before the first second. */
 int TwneoGameFps();
-/** True when the speed lock paced the game's last frame. */
+/** True when the speed lock (twneo_pacing.cpp) paced the game's last frame. */
 bool TwneoSpeedLockActive();

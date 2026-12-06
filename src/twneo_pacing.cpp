@@ -8,10 +8,9 @@
 //
 // Every frame the game draws ends in VdSwap. This file wraps the SDK's VdSwap: when the speed lock
 // is on, it waits until 1/60 s has passed since the previous frame before handing the frame on.
-//   Auto (default): on with V-Sync off, and as soon as the game is measured above 64 FPS for two
-//                   seconds in a row. With V-Sync on at a steady 60 it never waits.
-//   Always:         on from the start, for a PC where Auto is not enough.
-//   Off:            the SDK's behaviour.
+// The lock is built in, with no option: it is always on in low-latency mode (V-Sync off), and with
+// V-Sync on it turns on as soon as the game is measured above 64 FPS for two seconds in a row. At a
+// steady 60 with V-Sync it never waits.
 
 #include "twneo_menu.h"
 
@@ -37,8 +36,7 @@ constexpr int kFastFps = 64;
 // Seconds in a row above kFastFps before Auto turns the lock on.
 constexpr int kFastSeconds = 2;
 
-std::atomic<int> g_mode{0};  // 0 auto, 1 always, 2 off
-std::atomic<bool> g_detected{false};  // Auto saw the game running fast this session
+std::atomic<bool> g_detected{false};  // the lock saw the game running fast this session
 std::atomic<bool> g_active{false};  // the lock paced the last frame
 std::atomic<int> g_fps{0};
 
@@ -76,13 +74,12 @@ void PaceFrame() {
 
   std::lock_guard lock(mutex);
   const Clock::time_point now = Clock::now();
-  const int mode = g_mode.load();
 
   if (window_start == Clock::time_point{}) {  // first frame
     window_start = now;
     vsync_off = SettingText("gpu.vsync") == "false";
     REXLOG_CAT_INFO(::rex::log::gpu, "twneo: game speed lock {}, gpu.vsync {}, gpu.frame_limit {}",
-                    mode == 0 ? "auto" : mode == 1 ? "always" : "off", SettingText("gpu.vsync"),
+                    vsync_off ? "on (low latency)" : "auto", SettingText("gpu.vsync"),
                     SettingText("gpu.frame_limit"));
   }
   ++frames;
@@ -93,7 +90,7 @@ void PaceFrame() {
     frames = 0;
     window_start = now;
     vsync_off = SettingText("gpu.vsync") == "false";  // the menu can change it while playing
-    if (mode == 0 && !g_detected.load()) {
+    if (!g_detected.load()) {
       fast_seconds = fps > kFastFps ? fast_seconds + 1 : 0;
       if (fast_seconds >= kFastSeconds) {
         g_detected.store(true);
@@ -103,7 +100,7 @@ void PaceFrame() {
     }
   }
 
-  const bool on = mode == 1 || (mode == 0 && (vsync_off || g_detected.load()));
+  const bool on = vsync_off || g_detected.load();
   g_active.store(on);
   if (!on) {
     next = {};
@@ -125,7 +122,6 @@ void PaceFrame() {
 
 }  // namespace
 
-void TwneoSetSpeedLock(int mode) { g_mode.store(mode < 0 || mode > 2 ? 0 : mode); }
 int TwneoGameFps() { return g_fps.load(); }
 bool TwneoSpeedLockActive() { return g_active.load(); }
 

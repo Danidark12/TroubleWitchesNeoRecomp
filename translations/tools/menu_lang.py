@@ -27,9 +27,9 @@ T = {
 "Player 1": ("1P", "Joueur 1"),
 "Player 2": ("2P", "Joueur 2"),
 "HD textures": ("HDテクスチャ", "Textures HD"),
-"Experimental. Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.":
- ("実験的機能。game\\mods のテクスチャパック（高解像度化したテクスチャなど）。ゲームがクラッシュすることがあります。オフでは元のテクスチャを表示します。",
-  "Expérimental. Pack de textures de game\\mods (par exemple des textures agrandies) ; il peut faire planter le jeu. Désactivé affiche les textures d'origine."),
+"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.":
+ ("game\\mods のテクスチャパック（高解像度化したテクスチャなど）。ゲームがクラッシュすることがあります。オフでは元のテクスチャを表示します。",
+  "Pack de textures de game\\mods (par exemple des textures agrandies) ; il peut faire planter le jeu. Désactivé affiche les textures d'origine."),
 "Internal resolution": ("内部解像度", "Résolution interne"),
 "Renders the game at a higher resolution, then fits it to your screen. On a 1080p screen, 2x looks sharper than native 1080p. 3x is for 4K screens and strong GPUs.":
  ("ゲームを高い解像度で描画し、画面に合わせて縮小します。1080p の画面では 2x の方がネイティブ 1080p よりくっきり見えます。3x は 4K 画面と高性能GPU向けです。",
@@ -48,12 +48,6 @@ T = {
 "Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.":
  ("垂直同期をオフにして操作の反応を速くします。ゲームは 60 FPS のまま動きます。画面にわずかなティアリングが出ることがあります。",
   "Désactive la synchro verticale pour des commandes plus réactives ; le jeu reste à 60 FPS. Un léger déchirement de l'image peut apparaître."),
-"Game speed lock": ("ゲーム速度ロック", "Verrou de vitesse du jeu"),
-"Keeps the game at 60 FPS, its original speed. Auto turns it on by itself when V-Sync is off or the game runs too fast (screens above 60 Hz). Choose Always if the game still runs too fast.":
- ("ゲームを本来の速度である 60 FPS に保ちます。自動では、垂直同期がオフのときやゲームが速すぎるとき（60 Hz を超える画面）に自動でオンになります。それでも速すぎる場合は「常に」を選んでください。",
-  "Garde le jeu à 60 FPS, sa vitesse d'origine. Auto l'active tout seul quand la synchro verticale est désactivée ou que le jeu va trop vite (écrans au-dessus de 60 Hz). Choisissez Toujours si le jeu va encore trop vite."),
-"Auto (recommended)": ("自動（推奨）", "Auto (recommandé)"),
-"Always": ("常に", "Toujours"),
 "Show FPS": ("FPS を表示", "Afficher les FPS"),
 "Shows in a corner how many frames per second the game draws. At its normal speed it is 60.":
  ("ゲームが 1 秒間に描画するフレーム数を隅に表示します。通常の速度では 60 です。",
@@ -138,41 +132,41 @@ T = {
 "Achievements": ("実績", "Succès"),
 "Unlocked:": ("解除済み：", "Débloqués :"),
 "B / Esc: close": ("B / Esc：閉じる", "B / Échap : fermer"),
-"Unlock everything (experimental)": ("すべて解放（実験的）", "Tout débloquer (expérimental)"),
-"Experimental. Opens the two secret witches and the secret difficulty in both modes, without playing for them. Your save is not changed: Off locks them again.":
- ("実験的機能。隠しキャラクターの魔女2人と、両モードの隠し難易度を、プレイせずに解放します。セーブデータは変更されません。オフにすると元に戻ります。",
-  "Expérimental. Débloque les deux sorcières secrètes et la difficulté secrète dans les deux modes, sans avoir à les gagner. Votre sauvegarde n'est pas modifiée : Désactivé les verrouille à nouveau."),
-"Cheat: invincible (experimental)": ("チート：無敵（実験的）", "Triche : invincible (expérimental)"),
-"Experimental. Your witch takes no damage. Uses the game's own developer switch.":
- ("実験的機能。魔女がダメージを受けなくなります。ゲームに残っている開発者用の設定を使います。",
-  "Expérimental. Votre sorcière ne subit aucun dégât. Utilise l'option de développeur du jeu lui-même."),
-"Cheat: infinite lives (experimental)": ("チート：残機無限（実験的）", "Triche : vies infinies (expérimental)"),
-"Experimental. A heart you lose comes right back, so the game never ends.":
- ("実験的機能。失ったハートはすぐに戻るので、ゲームオーバーになりません。",
-  "Expérimental. Un cœur perdu revient aussitôt : la partie ne se termine jamais."),
-"Cheat: money (experimental)": ("チート：お金（実験的）", "Triche : argent (expérimental)"),
-"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).":
- ("実験的機能。拾ったゴールドを倍増するか、常に最大（999999）にします。",
-  "Expérimental. Multiplie l'or ramassé, ou le garde toujours au maximum (999999)."),
+"Unlock everything": ("すべて解放", "Tout débloquer"),
+"Opens the two secret witches and the secret difficulty in both modes, without playing for them. Your save is not changed: Off locks them again.":
+ ("隠しキャラクターの魔女2人と、両モードの隠し難易度を、プレイせずに解放します。セーブデータは変更されません。オフにすると元に戻ります。",
+  "Débloque les deux sorcières secrètes et la difficulté secrète dans les deux modes, sans avoir à les gagner. Votre sauvegarde n'est pas modifiée : Désactivé les verrouille à nouveau."),
+"Cheat: invincible": ("チート：無敵", "Triche : invincible"),
+"Your witch takes no damage. Uses the game's own developer switch.":
+ ("魔女がダメージを受けなくなります。ゲームに残っている開発者用の設定を使います。",
+  "Votre sorcière ne subit aucun dégât. Utilise l'option de développeur du jeu lui-même."),
+"Cheat: infinite lives": ("チート：残機無限", "Triche : vies infinies"),
+"A heart you lose comes right back, so the game never ends.":
+ ("失ったハートはすぐに戻るので、ゲームオーバーになりません。",
+  "Un cœur perdu revient aussitôt : la partie ne se termine jamais."),
+"Cheat: money": ("チート：お金", "Triche : argent"),
+"Multiplies the gold you pick up, or keeps it always full (999999).":
+ ("拾ったゴールドを倍増するか、常に最大（999999）にします。",
+  "Multiplie l'or ramassé, ou le garde toujours au maximum (999999)."),
 "Infinite": ("無限", "Infini"),
-"Cheat: score (experimental)": ("チート：スコア（実験的）", "Triche : score (expérimental)"),
-"Experimental. Multiplies the points you earn.": ("実験的機能。獲得するスコアを倍増します。", "Expérimental. Multiplie les points gagnés."),
-"Cheat: damage (experimental)": ("チート：ダメージ（実験的）", "Triche : dégâts (expérimental)"),
-"Experimental. Multiplies the damage of your shots, magic and bombs, or makes every hit destroy the enemy.":
- ("実験的機能。ショット・魔法・ボムのダメージを倍増するか、一撃で敵を倒せるようにします。",
-  "Expérimental. Multiplie les dégâts de vos tirs, magies et bombes, ou fait détruire l'ennemi à chaque coup."),
+"Cheat: score": ("チート：スコア", "Triche : score"),
+"Multiplies the points you earn.": ("獲得するスコアを倍増します。", "Multiplie les points gagnés."),
+"Cheat: damage": ("チート：ダメージ", "Triche : dégâts"),
+"Multiplies the damage of your shots, magic and bombs, or makes every hit destroy the enemy.":
+ ("ショット・魔法・ボムのダメージを倍増するか、一撃で敵を倒せるようにします。",
+  "Multiplie les dégâts de vos tirs, magies et bombes, ou fait détruire l'ennemi à chaque coup."),
 "One hit": ("一撃", "Un coup"),
-"Cheat: infinite magic (experimental)": ("チート：魔力無限（実験的）", "Triche : magie infinie (expérimental)"),
-"Experimental. The magic gauge (the barrier that slows the bullets) never runs out.":
- ("実験的機能。魔力ゲージ（弾を遅くするバリア）が減らなくなります。",
-  "Expérimental. La jauge de magie (la barrière qui ralentit les tirs) ne s'épuise jamais."),
+"Cheat: infinite magic": ("チート：魔力無限", "Triche : magie infinie"),
+"The magic gauge (the barrier that slows the bullets) never runs out.":
+ ("魔力ゲージ（弾を遅くするバリア）が減らなくなります。",
+  "La jauge de magie (la barrière qui ralentit les tirs) ne s'épuise jamais."),
 "Press Y / R again to reset all achievements. B / Esc: cancel":
  ("もう一度 Y / R を押すと実績がすべてリセットされます。B / Esc：キャンセル",
   "Appuyez encore sur Y / R pour réinitialiser tous les succès. B / Échap : annuler"),
 "B / Esc: close    Y / R: reset achievements":
  ("B / Esc：閉じる    Y / R：実績をリセット", "B / Échap : fermer    Y / R : réinitialiser les succès"),
-"Cheats (experimental) >": ("チート（実験的） >", "Triches (expérimental) >"),
-"Cheats (experimental)": ("チート（実験的）", "Triches (expérimental)"),
+"Cheats >": ("チート >", "Triches >"),
+"Cheats": ("チート", "Triches"),
 "< Back": ("< 戻る", "< Retour"),
 "Unlock everything, invincibility, infinite lives, money and score.":
  ("すべて解放、無敵、残機無限、お金、スコア。", "Tout débloquer, invincibilité, vies infinies, argent et score."),
