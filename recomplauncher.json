@@ -199,6 +199,31 @@
       }
     },
     {
+      "id": "sync",
+      "label": "V-Sync",
+      "help": "Low latency turns V-Sync off so controls respond faster; slight tearing may appear. The game runs at 60 FPS either way.",
+      "choices": [
+        {
+          "label": "On (recommended)",
+          "set": {
+            "gpu/vsync": "true",
+            "gpu/frame_limit": "0"
+          }
+        },
+        {
+          "label": "Off (low latency)",
+          "set": {
+            "gpu/vsync": "false",
+            "gpu/frame_limit": "60"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/vsync": "true",
+        "gpu/frame_limit": "0"
+      }
+    },
+    {
       "id": "fullscreen",
       "label": "Fullscreen",
       "help": "Play in fullscreen or in a window.",

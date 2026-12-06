@@ -45,9 +45,19 @@ T = {
   "Rend les textures plus nettes vues de biais (filtrage anisotrope)."),
 "Game default": ("ゲームの標準", "Par défaut du jeu"),
 "Low-latency mode": ("低遅延モード", "Mode faible latence"),
-"Turns V-Sync off and caps at 60 FPS so controls respond faster. Slight screen tearing may appear.":
- ("垂直同期をオフにして 60 FPS に制限し、操作の反応を速くします。画面にわずかなティアリングが出ることがあります。",
-  "Désactive la synchro verticale et limite à 60 FPS pour des commandes plus réactives. Un léger déchirement de l'image peut apparaître."),
+"Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.":
+ ("垂直同期をオフにして操作の反応を速くします。ゲームは 60 FPS のまま動きます。画面にわずかなティアリングが出ることがあります。",
+  "Désactive la synchro verticale pour des commandes plus réactives ; le jeu reste à 60 FPS. Un léger déchirement de l'image peut apparaître."),
+"Game speed lock": ("ゲーム速度ロック", "Verrou de vitesse du jeu"),
+"Keeps the game at 60 FPS, its original speed. Auto turns it on by itself when V-Sync is off or the game runs too fast (screens above 60 Hz). Choose Always if the game still runs too fast.":
+ ("ゲームを本来の速度である 60 FPS に保ちます。自動では、垂直同期がオフのときやゲームが速すぎるとき（60 Hz を超える画面）に自動でオンになります。それでも速すぎる場合は「常に」を選んでください。",
+  "Garde le jeu à 60 FPS, sa vitesse d'origine. Auto l'active tout seul quand la synchro verticale est désactivée ou que le jeu va trop vite (écrans au-dessus de 60 Hz). Choisissez Toujours si le jeu va encore trop vite."),
+"Auto (recommended)": ("自動（推奨）", "Auto (recommandé)"),
+"Always": ("常に", "Toujours"),
+"Show FPS": ("FPS を表示", "Afficher les FPS"),
+"Shows in a corner how many frames per second the game draws. At its normal speed it is 60.":
+ ("ゲームが 1 秒間に描画するフレーム数を隅に表示します。通常の速度では 60 です。",
+  "Affiche dans un coin le nombre d'images par seconde du jeu. À sa vitesse normale, c'est 60."),
 "Off (V-Sync)": ("オフ（垂直同期）", "Désactivé (synchro V)"),
 "On": ("オン", "Activé"),
 "Fullscreen": ("フルスクリーン", "Plein écran"),

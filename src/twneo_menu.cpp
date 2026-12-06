@@ -78,6 +78,8 @@ int g_cheat_score = 0;   // 0 normal, 1 x2, 2 x5, 3 x10
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
+int g_speed_lock = 0;       // game speed lock: 0 auto, 1 always, 2 off (twneo_pacing.cpp)
+bool g_show_fps = false;    // FPS counter in the corner
 
 std::filesystem::path PrefsFile() {
   return std::filesystem::path(REX_PATHS().config_file.Get()).parent_path() / "twneo_menu.txt";
@@ -136,6 +138,8 @@ void LoadPrefs() {
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
+    if (k == "speedlock") g_speed_lock = v == "on" ? 1 : v == "off" ? 2 : 0;
+    if (k == "showfps") g_show_fps = (v == "on");
   }
 }
 void SavePrefs() {
@@ -151,6 +155,8 @@ void SavePrefs() {
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
+  f << "speedlock " << (g_speed_lock == 1 ? "on" : g_speed_lock == 2 ? "off" : "auto") << "\n";
+  f << "showfps " << (g_show_fps ? "on" : "off") << "\n";
 }
 
 // True while the menu is shown as the launcher, before the game starts.
@@ -386,11 +392,26 @@ std::vector<Option> BuildOptions() {
         {{"8x", "8x"}, "gpu.anisotropic_override", "4", nullptr, nullptr},
         {{"16x", "16x"}, "gpu.anisotropic_override", "5", nullptr, nullptr}}},
       {{"Low-latency mode", "Modo de baixo atraso"},
-       {"Turns V-Sync off and caps at 60 FPS so controls respond faster. Slight screen tearing may appear.",
-        "Desliga o V-Sync e limita a 60 quadros: os comandos respondem mais rápido. Pode aparecer um leve rasgo na imagem."},
+       {"Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.",
+        "Desliga o V-Sync para os comandos responderem mais rápido; o jogo continua a 60 quadros. Pode aparecer um leve rasgo na imagem."},
        false,
        {{{"Off (V-Sync)", "Desligado (V-Sync)"}, "gpu.vsync", "true", "gpu.frame_limit", "0"},
         {{"On", "Ligado"}, "gpu.vsync", "false", "gpu.frame_limit", "60"}}},
+      {{"Game speed lock", "Trava de velocidade"},
+       {"Keeps the game at 60 FPS, its original speed. Auto turns it on by itself when V-Sync is off or the "
+        "game runs too fast (screens above 60 Hz). Choose Always if the game still runs too fast.",
+        "Mantém o jogo a 60 quadros, a velocidade original. Automática liga sozinha com o V-Sync desligado ou "
+        "quando o jogo fica rápido demais (telas acima de 60 Hz). Escolha Sempre se o jogo ainda ficar rápido."},
+       false,
+       {{{"Auto (recommended)", "Automática (recomendado)"}, nullptr, "speedlock", nullptr, nullptr},
+        {{"Always", "Sempre"}, nullptr, "speedlock", nullptr, nullptr},
+        {{"Off", "Desligada"}, nullptr, "speedlock", nullptr, nullptr}}},
+      {{"Show FPS", "Mostrar FPS"},
+       {"Shows in a corner how many frames per second the game draws. At its normal speed it is 60.",
+        "Mostra num canto quantos quadros por segundo o jogo desenha. Na velocidade normal são 60."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "showfps", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "showfps", nullptr, nullptr}}},
       {{"Fullscreen", "Tela cheia"},
        {"Play in fullscreen or in a window.", "Jogar em tela cheia ou em janela."},
        false,
@@ -410,6 +431,8 @@ int CurrentChoice(const Option& o) {
     if (std::strcmp(o.choices[0].value1, "money") == 0) return g_cheat_money;
     if (std::strcmp(o.choices[0].value1, "score") == 0) return g_cheat_score;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
+    if (std::strcmp(o.choices[0].value1, "speedlock") == 0) return g_speed_lock;
+    if (std::strcmp(o.choices[0].value1, "showfps") == 0) return g_show_fps ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
         if (g_texpack == o.choices[i].textmod) return int(i);
@@ -475,6 +498,47 @@ void PushMenuStyle(float ui) {
 void PopMenuStyle() {
   ImGui::PopStyleVar(5);
   ImGui::PopStyleColor(kStyleColors);
+}
+
+// ---- FPS counter (Show FPS) ----
+
+constexpr const char* kFpsName = "twneo_fps";
+
+// A corner label with the game's frames per second. It takes no input and does not count as the
+// menu being open.
+class FpsOverlay final : public rex::ui::DialogBase {
+ public:
+  bool Draw(ImGuiIO& io) override {
+    const float ui = io.DisplaySize.y / 720.0f;
+    const int fps = TwneoGameFps();
+    ImFont* font = MenuFont();
+    if (font) ImGui::PushFont(font, 18.0f * ui);
+    else ImGui::PushFont(nullptr, 13.0f * ui * 1.4f);
+    ImGui::SetNextWindowPos(ImVec2(10.0f * ui, 8.0f * ui), ImGuiCond_Always);
+    ImGui::SetNextWindowBgAlpha(0.55f);
+    ImGui::Begin("###twneo_fps", nullptr,
+                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav |
+                     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                     ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_AlwaysAutoResize);
+    // Green at the game's speed, orange when it runs fast, grey when slow.
+    const ImVec4 color = fps > 64 ? ImVec4(1.0f, 0.6f, 0.3f, 1.0f)
+                         : fps >= 57 ? ImVec4(0.55f, 1.0f, 0.55f, 1.0f)
+                                     : ImVec4(0.85f, 0.85f, 0.85f, 1.0f);
+    if (fps > 0) ImGui::TextColored(color, "%d FPS%s", fps, TwneoSpeedLockActive() ? "  (60 lock)" : "");
+    else ImGui::TextColored(color, "-- FPS");
+    ImGui::End();
+    ImGui::PopFont();
+    return true;
+  }
+};
+
+std::unique_ptr<rex::ui::IDialog> MakeFps(rex::ui::IUISystem&) { return std::make_unique<FpsOverlay>(); }
+
+void ShowFps(bool on) {
+  if (g_ui) {
+    auto* ui = g_ui;
+    ui->PostTask([ui, on] { ui->ShowOverlay(kFpsName, on); });
+  }
 }
 
 class OptionsMenu final : public rex::ui::DialogBase {
@@ -672,6 +736,8 @@ class OptionsMenu final : public rex::ui::DialogBase {
       else if (std::strcmp(c.value1, "money") == 0) g_cheat_money = selected_[i];
       else if (std::strcmp(c.value1, "score") == 0) g_cheat_score = selected_[i];
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
+      else if (std::strcmp(c.value1, "speedlock") == 0) TwneoSetSpeedLock(g_speed_lock = selected_[i]);
+      else if (std::strcmp(c.value1, "showfps") == 0) ShowFps(g_show_fps = selected_[i] == 1);
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
       SavePrefs();
@@ -989,6 +1055,7 @@ void ShowAchievementsWindow() {
 constexpr rex::ui::OverlayConfig kOverlays[] = {
     {kTwneoMenuName, {rex::VirtualKey::kF1}, MakeMenu},
     {kAchName, {rex::VirtualKey::kF6}, MakeAchievements},
+    {kFpsName, {}, MakeFps},
 };
 
 // ---- Controller pass-through with menu shortcut and input blocking ----
@@ -1157,8 +1224,10 @@ void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input) {
   g_ui = &ui;
   g_input = &input;
   LoadPrefs();
+  TwneoSetSpeedLock(g_speed_lock);
   auto r = ui.AddOverlays(kOverlays);
   std::fprintf(stderr, "[twneo] options menu %s\n", r ? "registered" : r.error().message.c_str());
+  if (r && g_show_fps) ShowFps(true);
 }
 
 // Started from RecompLauncher, the game plays at once: its settings are on the launcher's page.

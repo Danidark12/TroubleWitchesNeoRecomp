@@ -16,7 +16,7 @@ endif ()
 rexglue_project(twneo OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(TWNEO_HOST_SOURCES src/twneo_hooks.cpp src/twneo_menu.cpp src/twneo_menu_lang.cpp src/twneo_mods.cpp)
+set(TWNEO_HOST_SOURCES src/twneo_hooks.cpp src/twneo_menu.cpp src/twneo_menu_lang.cpp src/twneo_mods.cpp src/twneo_pacing.cpp)
 
 # OBJECT and never STATIC, an archive drops the REX_EXPORT symbols.
 add_library(twneo_common OBJECT ${TWNEO_HOST_SOURCES})

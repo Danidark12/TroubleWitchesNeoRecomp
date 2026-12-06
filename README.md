@@ -99,7 +99,9 @@ If your SteamOS is too old for the built program, the game automatically runs in
 **Graphics**
 - Internal resolution **1x (720p), 2x (1440p) or 3x (4K)**. On a 1080p screen, 2x is sharper than native 1080p and also works as supersampling anti-aliasing.
 - FXAA anti-aliasing (normal or strong), anisotropic texture filtering, fullscreen or windowed.
-- **Low-latency mode:** V-Sync off with a 60 FPS cap, for faster controls.
+- **Low-latency mode:** V-Sync off for faster controls, with the game still at 60 FPS.
+- **Game speed lock:** the game always runs at its original speed (60 FPS), also on 120/144 Hz screens and with V-Sync off. Auto by default; Always and Off in the menu.
+- **Show FPS:** an optional frames-per-second counter in the corner.
 
 **Options menu and launcher**
 - A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**.
