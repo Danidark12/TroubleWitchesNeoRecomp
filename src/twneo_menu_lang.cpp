@@ -38,6 +38,7 @@ const std::unordered_map<std::string_view, JaFr>& Table() {
       {"Game default", {"ゲームの標準", "Par défaut du jeu"}},
       {"Low-latency mode", {"低遅延モード", "Mode faible latence"}},
       {"Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.", {"垂直同期をオフにして操作の反応を速くします。ゲームは 60 FPS のまま動きます。画面にわずかなティアリングが出ることがあります。", "Désactive la synchro verticale pour des commandes plus réactives ; le jeu reste à 60 FPS. Un léger déchirement de l'image peut apparaître."}},
+      {"Applying the settings...", {"設定を適用しています...", "Application des réglages..."}},
       {"Show FPS", {"FPS を表示", "Afficher les FPS"}},
       {"Shows in a corner how many frames per second the game draws. At its normal speed it is 60.", {"ゲームが 1 秒間に描画するフレーム数を隅に表示します。通常の速度では 60 です。", "Affiche dans un coin le nombre d'images par seconde du jeu. À sa vitesse normale, c'est 60."}},
       {"Off (V-Sync)", {"オフ（垂直同期）", "Désactivé (synchro V)"}},

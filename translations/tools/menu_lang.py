@@ -48,6 +48,7 @@ T = {
 "Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.":
  ("垂直同期をオフにして操作の反応を速くします。ゲームは 60 FPS のまま動きます。画面にわずかなティアリングが出ることがあります。",
   "Désactive la synchro verticale pour des commandes plus réactives ; le jeu reste à 60 FPS. Un léger déchirement de l'image peut apparaître."),
+"Applying the settings...": ("設定を適用しています...", "Application des réglages..."),
 "Show FPS": ("FPS を表示", "Afficher les FPS"),
 "Shows in a corner how many frames per second the game draws. At its normal speed it is 60.":
  ("ゲームが 1 秒間に描画するフレーム数を隅に表示します。通常の速度では 60 です。",
