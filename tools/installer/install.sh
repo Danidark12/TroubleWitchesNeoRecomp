@@ -214,6 +214,35 @@ else
   export PATH="$sdk/bin:$PATH"
   export CMAKE_PREFIX_PATH="$sdk"
 
+  # The SDK was built against one release of the GNU C++ library (libstdc++ 13); the game must be
+  # built against the same one. Clang uses the newest GCC it finds, which on Fedora, Arch, Bazzite
+  # or Homebrew is newer. Then point clang at a GCC of the right release (--gcc-install-dir), from
+  # the system or from Homebrew (gcc@13). Running the game later works with any newer libstdc++.
+  need_rel="$(sed -n 's/^set(REXGLUE_LIBSTDCXX_RELEASE "\([0-9]*\)").*/\1/p' "$sdk/lib/cmake/rexglue/rexglueConfig.cmake" 2>/dev/null | head -1)"
+  stdlib_rel() {  # libstdc++ release clang uses, with the extra flags given
+    printf '#include <version>\n_GLIBCXX_RELEASE\n' | "$cxx" "$@" -E -P -x c++ - 2>/dev/null | tr -d ' ' | tail -1
+  }
+  gcc_flags=""
+  if [ -n "$need_rel" ] && [ "$(stdlib_rel)" != "$need_rel" ]; then
+    L "Clang uses libstdc++ $(stdlib_rel); the SDK needs libstdc++ $need_rel. Looking for GCC $need_rel..."
+    roots=(/usr/lib/gcc /usr/lib64/gcc /usr/local/lib/gcc /opt/gcc*)
+    for b in "${HOMEBREW_PREFIX:-}" /home/linuxbrew/.linuxbrew "$HOME/.linuxbrew"; do
+      [ -n "$b" ] && roots+=("$b/opt/gcc@$need_rel/lib/gcc" "$b"/Cellar/gcc@"$need_rel"/*/lib/gcc)
+    done
+    while IFS= read -r d; do
+      if [ "$(stdlib_rel --gcc-install-dir="$d")" = "$need_rel" ]; then gcc_flags="--gcc-install-dir=$d"; break; fi
+    done < <(for r in "${roots[@]}"; do [ -d "$r" ] && find "$r" -maxdepth 5 -name crtbegin.o -path "*/$need_rel*" 2>/dev/null; done | xargs -r -n1 dirname | sort -u)
+    if [ -z "$gcc_flags" ]; then
+      hint='Install GCC '"$need_rel"' next to your newer one'
+      if command -v brew >/dev/null 2>&1; then hint="$hint: brew install gcc@$need_rel"
+      elif command -v apt-get >/dev/null 2>&1; then hint="$hint: sudo apt install g++-$need_rel"
+      elif command -v pacman >/dev/null 2>&1; then hint="$hint (on Arch: the gcc$need_rel package from the AUR)"
+      fi
+      Fail "The ReXGlue SDK needs the GNU C++ library $need_rel (libstdc++ $need_rel), and this PC's compiler uses a newer one. $hint, then set up again. Or run INSTALL_STEAMDECK.sh, which builds in a container and works on any distribution with Distrobox (Bazzite, SteamOS, Fedora Atomic)."
+    fi
+    L "Using GCC $need_rel from ${gcc_flags#--gcc-install-dir=}" "$C_GREEN"
+  fi
+
   # -------------------------------------------------------------------------------------------
   Step 4 'Recompiling the game (10 to 30 minutes, depending on your PC)'
   proj="$root/project"
@@ -221,7 +250,8 @@ else
   mkdir -p "$proj/assets"
   cp -f "$game_out/default.xex" "$proj/assets/default.xex"
   ( cd "$proj" &&
-    Run cmake --preset linux-amd64 -DCMAKE_C_COMPILER="$cc" -DCMAKE_CXX_COMPILER="$cxx" &&
+    Run cmake --preset linux-amd64 -DCMAKE_C_COMPILER="$cc" -DCMAKE_CXX_COMPILER="$cxx" \
+      ${gcc_flags:+-DCMAKE_C_FLAGS="$gcc_flags" -DCMAKE_CXX_FLAGS="$gcc_flags"} &&
     Run cmake --build --preset linux-amd64-release ) || Fail 'The recompilation failed.'
   bin="$proj/out/build/linux-amd64/Release"
   [ -x "$bin/twneo" ] || Fail 'twneo was not built.'

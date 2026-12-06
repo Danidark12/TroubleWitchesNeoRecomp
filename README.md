@@ -63,6 +63,8 @@ If something goes wrong, `install_log.txt` in the game folder tells what happene
 - Fedora: `sudo dnf install clang cmake ninja-build python3`
 - Arch / SteamOS (in a [Distrobox](https://distrobox.it/) container on the Steam Deck): `sudo pacman -S --needed clang cmake ninja python`
 
+**GCC 13's C++ library is needed too.** The bundled ReXGlue SDK is built against libstdc++ 13, and the game must be built against the same one. Ubuntu 24.04 has it already. On distributions with a newer GCC (Fedora, Arch, Bazzite, Homebrew), install GCC 13 next to it, for example `brew install gcc@13` with Homebrew; the installer finds it by itself. On an atomic distribution (Bazzite, Fedora Atomic) you can also use **`./INSTALL_STEAMDECK.sh`**, which builds in a Distrobox container (the folder must be inside your home folder).
+
 **Steps:**
 1. Download `TroubleWitchesNeoRecomp-<version>-linux-x64.tar.gz` from [Releases](../../releases) and unpack it where you want the game: `tar xf TroubleWitchesNeoRecomp-*-linux-x64.tar.gz`
 2. In a terminal, in the `TroubleWitchesNeoRecomp` folder, run **`./INSTALL.sh`** and pick your two game files (a file dialog opens if `zenity` or `kdialog` is installed; otherwise type or drag the paths). You can also pass them: `./INSTALL.sh --game <game file> --dlc <DLC file>`. A folder with the game already extracted (the one with `default.xex`) works too.
