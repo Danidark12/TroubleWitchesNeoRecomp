@@ -27,9 +27,9 @@ T = {
 "Player 1": ("1P", "Joueur 1"),
 "Player 2": ("2P", "Joueur 2"),
 "HD textures": ("HDテクスチャ", "Textures HD"),
-"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.":
- ("game\\mods のテクスチャパック（高解像度化したテクスチャなど）。ゲームがクラッシュすることがあります。オフでは元のテクスチャを表示します。",
-  "Pack de textures de game\\mods (par exemple des textures agrandies) ; il peut faire planter le jeu. Désactivé affiche les textures d'origine."),
+"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures. The HD pack is a separate download: github.com/Danidark12/TroubleWitchesNeoRecomp/releases":
+ ("game\\mods のテクスチャパック（高解像度化したテクスチャなど）。ゲームがクラッシュすることがあります。オフでは元のテクスチャを表示します。HD パックは別途ダウンロードが必要です：github.com/Danidark12/TroubleWitchesNeoRecomp/releases",
+  "Pack de textures de game\\mods (par exemple des textures agrandies) ; il peut faire planter le jeu. Désactivé affiche les textures d'origine. Le pack HD se télécharge à part : github.com/Danidark12/TroubleWitchesNeoRecomp/releases"),
 "Internal resolution": ("内部解像度", "Résolution interne"),
 "Renders the game at a higher resolution, then fits it to your screen. On a 1080p screen, 2x looks sharper than native 1080p. 3x is for 4K screens and strong GPUs.":
  ("ゲームを高い解像度で描画し、画面に合わせて縮小します。1080p の画面では 2x の方がネイティブ 1080p よりくっきり見えます。3x は 4K 画面と高性能GPU向けです。",
@@ -48,6 +48,7 @@ T = {
 "Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.":
  ("垂直同期をオフにして操作の反応を速くします。ゲームは 60 FPS のまま動きます。画面にわずかなティアリングが出ることがあります。",
   "Désactive la synchro verticale pour des commandes plus réactives ; le jeu reste à 60 FPS. Un léger déchirement de l'image peut apparaître."),
+"Applying the settings...": ("設定を適用しています...", "Application des réglages..."),
 "Show FPS": ("FPS を表示", "Afficher les FPS"),
 "Shows in a corner how many frames per second the game draws. At its normal speed it is 60.":
  ("ゲームが 1 秒間に描画するフレーム数を隅に表示します。通常の速度では 60 です。",

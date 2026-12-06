@@ -31,6 +31,7 @@
 #include <rex/hid/pad.h>
 #include <rex/input_keys.h>
 #include <rex/path_settings.h>
+#include <rex/platform/process.h>
 #include <rex/ppc/hook.h>
 #include <rex/setting.h>
 #include <rex/settings_registry.h>
@@ -158,6 +159,17 @@ void SavePrefs() {
 
 // True while the menu is shown as the launcher, before the game starts.
 std::atomic<bool> g_launcher_mode{false};
+
+// Set for the new process when PLAY restarts the program to apply settings: it skips the launcher.
+// The restarted process inherits the environment on Windows and Linux.
+constexpr const char* kSkipLauncherEnv = "TWNEO_SKIP_LAUNCHER";
+void SetSkipLauncherOnce() {
+#if defined(_WIN32)
+  _putenv_s(kSkipLauncherEnv, "1");
+#else
+  setenv(kSkipLauncherEnv, "1", 1);
+#endif
+}
 
 }  // namespace
 // Japanese and French text of the menu, by its English text (twneo_menu_lang.cpp).
@@ -356,8 +368,8 @@ std::vector<Option> BuildOptions() {
        {{{"Player 1", "Jogador 1"}, nullptr, "kbplayer", nullptr, nullptr},
         {{"Player 2", "Jogador 2"}, nullptr, "kbplayer", nullptr, nullptr}}},
       {{"HD textures", "Texturas HD"},
-       {"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
-        "Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
+       {"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures. The HD pack is a separate download: github.com/Danidark12/TroubleWitchesNeoRecomp/releases",
+        "Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais. O pacote HD é baixado à parte: github.com/Danidark12/TroubleWitchesNeoRecomp/releases"},
        true,
        TexturePackChoices()},
       {{"Internal resolution", "Resolução interna"},
@@ -774,6 +786,16 @@ class OptionsMenu final : public rex::ui::DialogBase {
     if (g_launcher_mode) {
       if (a == 0) {
         Save();
+        // Resolution and anti-aliasing (marked * in the game) only take effect when the program
+        // starts, and the launcher runs after it has started. So when one changed, start again
+        // straight into the game, which then uses them. Not possible under gamescope (Steam Deck
+        // game mode), where the program cannot restart itself: there they apply next time.
+        if (!REX_SETTINGS().GetRestartPending().empty() && rex::platform::CanRelaunch()) {
+          SetSkipLauncherOnce();
+          message_ = Txt{"Applying the settings...", "Aplicando as configurações..."}.get();
+          rex::app::RequestRestart();
+          return;
+        }
         g_launcher_mode = false;
         Close();
       } else if (a == 1) {
@@ -1227,9 +1249,19 @@ void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input) {
 }
 
 // Started from RecompLauncher, the game plays at once: its settings are on the launcher's page.
+// After PLAY restarted the program to apply settings (SetSkipLauncherOnce), it plays at once too.
 bool TwneoLauncherWanted() {
+  const char* skip = std::getenv(kSkipLauncherEnv);
+  const bool skip_once = skip && std::strcmp(skip, "1") == 0;
+  if (skip_once) {  // once: a later restart from the in-game menu shows the launcher again
+#if defined(_WIN32)
+    _putenv_s(kSkipLauncherEnv, "");
+#else
+    unsetenv(kSkipLauncherEnv);
+#endif
+  }
   const char* rl = std::getenv("RECOMPLAUNCHER");
-  return g_launcher_at_start && !(rl && std::strcmp(rl, "1") == 0);
+  return g_launcher_at_start && !skip_once && !(rl && std::strcmp(rl, "1") == 0);
 }
 
 void TwneoShowLauncher() {
