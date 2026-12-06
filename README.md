@@ -21,7 +21,7 @@ It is not an emulator. The game's PowerPC code is translated into C++ and compil
 - [Fixes for problems found on emulators](#fixes-for-problems-found-on-emulators)
 - [What works, and what is not possible](#what-works-and-what-is-not-possible)
 - [HD textures (experimental)](#hd-textures-experimental)
-- [Unlock everything and cheats (experimental)](#unlock-everything-and-cheats-experimental)
+- [Unlock everything and cheats](#unlock-everything-and-cheats)
 - [Controls](#controls) · [Saves](#saves) · [Languages and translations](#languages-and-translations) · [Texture mods](#texture-mods)
 - [Building from source](#building-from-source) · [Credits and licenses](#credits-and-licenses)
 
@@ -99,13 +99,15 @@ If your SteamOS is too old for the built program, the game automatically runs in
 **Graphics**
 - Internal resolution **1x (720p), 2x (1440p) or 3x (4K)**. On a 1080p screen, 2x is sharper than native 1080p and also works as supersampling anti-aliasing.
 - FXAA anti-aliasing (normal or strong), anisotropic texture filtering, fullscreen or windowed.
-- **Low-latency mode:** V-Sync off with a 60 FPS cap, for faster controls.
+- **Low-latency mode:** V-Sync off for faster controls, with the game still at 60 FPS.
+- **Game speed lock (built in):** the game always runs at its original speed (60 FPS), also with V-Sync off and on 120/144 Hz screens.
+- **Show FPS:** an optional frames-per-second counter in the corner.
 
 **Options menu and launcher**
 - A launcher before the game (optional) and the same menu in-game with **F1** or **L3 + R3**.
 - In **English, Brazilian Portuguese, Japanese and French**, with a full mouse, keyboard and controller interface.
 - **Skip logos:** the game opens directly on the "PRESS START" screen.
-- A **Cheats** page (experimental): unlock everything, invincibility, infinite lives, money and score multipliers.
+- A **Cheats** page: unlock everything, invincibility, infinite lives, money and score multipliers.
 
 **Controllers and co-op**
 - Modern controllers work: Xbox, DualShock/DualSense, Switch Pro, 8BitDo and more, through SDL3 and the SDL_GameControllerDB list of over 2,000 controllers. A controller plugged in while playing works right away. Full keyboard support.
@@ -183,9 +185,9 @@ An optional pack with AI-upscaled (2x) art is available in [Releases](../../rele
 
 ---
 
-## Unlock everything and cheats (experimental)
+## Unlock everything and cheats
 
-The launcher and the options menu (F1, or L3 + R3 on a controller) have a **Cheats (experimental)** page with these switches, all off by default:
+The launcher and the options menu (F1, or L3 + R3 on a controller) have a **Cheats** page with these switches, all off by default:
 
 - **Unlock everything** opens the two secret witches and the secret difficulty in both modes, without playing for them.
 - **Cheat: invincible** makes your witch take no damage.

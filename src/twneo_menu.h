@@ -42,3 +42,8 @@ void TwneoNoteStartPress();
 
 /** Folder name (under game\\mods) of the active texture pack, or empty. In twneo_menu.cpp. */
 const std::string& TwneoActiveTexturePack();
+
+/** Frames the game drew in the last second, 0 before the first second. */
+int TwneoGameFps();
+/** True when the speed lock (twneo_pacing.cpp) paced the game's last frame. */
+bool TwneoSpeedLockActive();

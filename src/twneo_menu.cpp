@@ -78,6 +78,7 @@ int g_cheat_score = 0;   // 0 normal, 1 x2, 2 x5, 3 x10
 std::string g_textmod;
 std::string g_texpack;      // folder under game\\mods of the active texture pack, or empty
 bool g_texpack_set = false; // the prefs name a texture pack (or "none")
+bool g_show_fps = false;    // FPS counter in the corner
 
 std::filesystem::path PrefsFile() {
   return std::filesystem::path(REX_PATHS().config_file.Get()).parent_path() / "twneo_menu.txt";
@@ -136,6 +137,7 @@ void LoadPrefs() {
     if (k == "keyboard") g_kb_player2 = (v == "p2");
     if (k == "textmod") g_textmod = (v == "none") ? std::string() : v;
     if (k == "texpack") { g_texpack = (v == "none") ? std::string() : v; g_texpack_set = true; }
+    if (k == "showfps") g_show_fps = (v == "on");
   }
 }
 void SavePrefs() {
@@ -151,6 +153,7 @@ void SavePrefs() {
   f << "keyboard " << (g_kb_player2 ? "p2" : "p1") << "\n";
   f << "textmod " << (g_textmod.empty() ? std::string("none") : g_textmod) << "\n";
   f << "texpack " << (g_texpack.empty() ? std::string("none") : g_texpack) << "\n";
+  f << "showfps " << (g_show_fps ? "on" : "off") << "\n";
 }
 
 // True while the menu is shown as the launcher, before the game starts.
@@ -302,38 +305,38 @@ std::vector<Option> BuildOptions() {
        false,
        {{{"Yes", "Sim"}, nullptr, "skipintro", nullptr, nullptr},
         {{"No", "Não"}, nullptr, "skipintro", nullptr, nullptr}}},
-      {{"Unlock everything (experimental)", "Desbloquear tudo (experimental)"},
-       {"Experimental. Opens the two secret witches and the secret difficulty in both modes, without playing for "
+      {{"Unlock everything", "Desbloquear tudo"},
+       {"Opens the two secret witches and the secret difficulty in both modes, without playing for "
         "them. Your save is not changed: Off locks them again.",
-        "Experimental. Libera as duas bruxas secretas e a dificuldade secreta nos dois modos, sem precisar "
+        "Libera as duas bruxas secretas e a dificuldade secreta nos dois modos, sem precisar "
         "conquistar. Seu save não é alterado: Desligado bloqueia de novo."},
        false,
        {{{"Off", "Desligado"}, nullptr, "unlockall", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "unlockall", nullptr, nullptr}}},
-      {{"Cheat: invincible (experimental)", "Trapaça: invencível (experimental)"},
-       {"Experimental. Your witch takes no damage. Uses the game's own developer switch.",
-        "Experimental. Sua bruxa não leva dano. Usa a chave de desenvolvedor do próprio jogo."},
+      {{"Cheat: invincible", "Trapaça: invencível"},
+       {"Your witch takes no damage. Uses the game's own developer switch.",
+        "Sua bruxa não leva dano. Usa a chave de desenvolvedor do próprio jogo."},
        false,
        {{{"Off", "Desligado"}, nullptr, "invincible", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "invincible", nullptr, nullptr}}},
-      {{"Cheat: infinite lives (experimental)", "Trapaça: vidas infinitas (experimental)"},
-       {"Experimental. A heart you lose comes right back, so the game never ends.",
-        "Experimental. O coração perdido volta na hora, então o jogo nunca acaba."},
+      {{"Cheat: infinite lives", "Trapaça: vidas infinitas"},
+       {"A heart you lose comes right back, so the game never ends.",
+        "O coração perdido volta na hora, então o jogo nunca acaba."},
        false,
        {{{"Off", "Desligado"}, nullptr, "infinitelives", nullptr, nullptr},
         {{"On", "Ligado"}, nullptr, "infinitelives", nullptr, nullptr}}},
-      {{"Cheat: money (experimental)", "Trapaça: dinheiro (experimental)"},
-       {"Experimental. Multiplies the gold you pick up, or keeps it always full (999999).",
-        "Experimental. Multiplica o ouro que você pega, ou deixa sempre cheio (999999)."},
+      {{"Cheat: money", "Trapaça: dinheiro"},
+       {"Multiplies the gold you pick up, or keeps it always full (999999).",
+        "Multiplica o ouro que você pega, ou deixa sempre cheio (999999)."},
        false,
        {{{"Off", "Desligado"}, nullptr, "money", nullptr, nullptr},
         {{"x2", "x2"}, nullptr, "money", nullptr, nullptr},
         {{"x5", "x5"}, nullptr, "money", nullptr, nullptr},
         {{"x10", "x10"}, nullptr, "money", nullptr, nullptr},
         {{"Infinite", "Infinito"}, nullptr, "money", nullptr, nullptr}}},
-      {{"Cheat: score (experimental)", "Trapaça: pontos (experimental)"},
-       {"Experimental. Multiplies the points you earn.",
-        "Experimental. Multiplica os pontos que você ganha."},
+      {{"Cheat: score", "Trapaça: pontos"},
+       {"Multiplies the points you earn.",
+        "Multiplica os pontos que você ganha."},
        false,
        {{{"Off", "Desligado"}, nullptr, "score", nullptr, nullptr},
         {{"x2", "x2"}, nullptr, "score", nullptr, nullptr},
@@ -353,8 +356,8 @@ std::vector<Option> BuildOptions() {
        {{{"Player 1", "Jogador 1"}, nullptr, "kbplayer", nullptr, nullptr},
         {{"Player 2", "Jogador 2"}, nullptr, "kbplayer", nullptr, nullptr}}},
       {{"HD textures", "Texturas HD"},
-       {"Experimental. Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
-        "Experimental. Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
+       {"Texture pack from game\\mods (for example upscaled textures); it may crash the game. Off shows the original textures.",
+        "Pacote de texturas da pasta game\\mods (por exemplo, texturas aumentadas); pode travar o jogo. Desligadas mostra as originais."},
        true,
        TexturePackChoices()},
       {{"Internal resolution", "Resolução interna"},
@@ -386,11 +389,17 @@ std::vector<Option> BuildOptions() {
         {{"8x", "8x"}, "gpu.anisotropic_override", "4", nullptr, nullptr},
         {{"16x", "16x"}, "gpu.anisotropic_override", "5", nullptr, nullptr}}},
       {{"Low-latency mode", "Modo de baixo atraso"},
-       {"Turns V-Sync off and caps at 60 FPS so controls respond faster. Slight screen tearing may appear.",
-        "Desliga o V-Sync e limita a 60 quadros: os comandos respondem mais rápido. Pode aparecer um leve rasgo na imagem."},
+       {"Turns V-Sync off so controls respond faster; the game still runs at 60 FPS. Slight screen tearing may appear.",
+        "Desliga o V-Sync para os comandos responderem mais rápido; o jogo continua a 60 quadros. Pode aparecer um leve rasgo na imagem."},
        false,
        {{{"Off (V-Sync)", "Desligado (V-Sync)"}, "gpu.vsync", "true", "gpu.frame_limit", "0"},
         {{"On", "Ligado"}, "gpu.vsync", "false", "gpu.frame_limit", "60"}}},
+      {{"Show FPS", "Mostrar FPS"},
+       {"Shows in a corner how many frames per second the game draws. At its normal speed it is 60.",
+        "Mostra num canto quantos quadros por segundo o jogo desenha. Na velocidade normal são 60."},
+       false,
+       {{{"Off", "Desligado"}, nullptr, "showfps", nullptr, nullptr},
+        {{"On", "Ligado"}, nullptr, "showfps", nullptr, nullptr}}},
       {{"Fullscreen", "Tela cheia"},
        {"Play in fullscreen or in a window.", "Jogar em tela cheia ou em janela."},
        false,
@@ -410,6 +419,7 @@ int CurrentChoice(const Option& o) {
     if (std::strcmp(o.choices[0].value1, "money") == 0) return g_cheat_money;
     if (std::strcmp(o.choices[0].value1, "score") == 0) return g_cheat_score;
     if (std::strcmp(o.choices[0].value1, "kbplayer") == 0) return g_kb_player2 ? 1 : 0;
+    if (std::strcmp(o.choices[0].value1, "showfps") == 0) return g_show_fps ? 1 : 0;
     if (std::strcmp(o.choices[0].value1, "texpack") == 0) {
       for (size_t i = 1; i < o.choices.size(); ++i)
         if (g_texpack == o.choices[i].textmod) return int(i);
@@ -477,6 +487,47 @@ void PopMenuStyle() {
   ImGui::PopStyleColor(kStyleColors);
 }
 
+// ---- FPS counter (Show FPS) ----
+
+constexpr const char* kFpsName = "twneo_fps";
+
+// A corner label with the game's frames per second. It takes no input and does not count as the
+// menu being open.
+class FpsOverlay final : public rex::ui::DialogBase {
+ public:
+  bool Draw(ImGuiIO& io) override {
+    const float ui = io.DisplaySize.y / 720.0f;
+    const int fps = TwneoGameFps();
+    ImFont* font = MenuFont();
+    if (font) ImGui::PushFont(font, 18.0f * ui);
+    else ImGui::PushFont(nullptr, 13.0f * ui * 1.4f);
+    ImGui::SetNextWindowPos(ImVec2(10.0f * ui, 8.0f * ui), ImGuiCond_Always);
+    ImGui::SetNextWindowBgAlpha(0.55f);
+    ImGui::Begin("###twneo_fps", nullptr,
+                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav |
+                     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                     ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_AlwaysAutoResize);
+    // Green at the game's speed, orange when it runs fast, grey when slow.
+    const ImVec4 color = fps > 64 ? ImVec4(1.0f, 0.6f, 0.3f, 1.0f)
+                         : fps >= 57 ? ImVec4(0.55f, 1.0f, 0.55f, 1.0f)
+                                     : ImVec4(0.85f, 0.85f, 0.85f, 1.0f);
+    if (fps > 0) ImGui::TextColored(color, "%d FPS%s", fps, TwneoSpeedLockActive() ? "  (60 lock)" : "");
+    else ImGui::TextColored(color, "-- FPS");
+    ImGui::End();
+    ImGui::PopFont();
+    return true;
+  }
+};
+
+std::unique_ptr<rex::ui::IDialog> MakeFps(rex::ui::IUISystem&) { return std::make_unique<FpsOverlay>(); }
+
+void ShowFps(bool on) {
+  if (g_ui) {
+    auto* ui = g_ui;
+    ui->PostTask([ui, on] { ui->ShowOverlay(kFpsName, on); });
+  }
+}
+
 class OptionsMenu final : public rex::ui::DialogBase {
  public:
   OptionsMenu() : options_(BuildOptions()) {
@@ -520,7 +571,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
     const int rows = NumRows();
     if (cheats_page_)
       ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s",
-                         Txt{"Cheats (experimental)", "Trapaças (experimental)"}.get());
+                         Txt{"Cheats", "Trapaças"}.get());
     for (int r = 0; r < NumOptions(); ++r) {
       const int i = visible_[r];
       const Option& o = options_[i];
@@ -543,7 +594,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
 
     {
       const int row = NumOptions();
-      const Txt link = cheats_page_ ? Txt{"< Back", "< Voltar"} : Txt{"Cheats (experimental) >", "Trapaças (experimental) >"};
+      const Txt link = cheats_page_ ? Txt{"< Back", "< Voltar"} : Txt{"Cheats >", "Trapaças >"};
       if (ImGui::Selectable(link.get(), cursor_ == row)) {
         cursor_ = row;
         Activate(row);
@@ -672,6 +723,7 @@ class OptionsMenu final : public rex::ui::DialogBase {
       else if (std::strcmp(c.value1, "money") == 0) g_cheat_money = selected_[i];
       else if (std::strcmp(c.value1, "score") == 0) g_cheat_score = selected_[i];
       else if (std::strcmp(c.value1, "kbplayer") == 0) g_kb_player2 = selected_[i] == 1;
+      else if (std::strcmp(c.value1, "showfps") == 0) ShowFps(g_show_fps = selected_[i] == 1);
       else if (std::strcmp(c.value1, "texpack") == 0) { g_texpack = c.textmod ? c.textmod : ""; g_texpack_set = true; }
       else g_launcher_at_start = selected_[i] == 0;
       SavePrefs();
@@ -864,12 +916,22 @@ const AchText kAchTexts[] = {
 
 constexpr const char* kAchName = "conquistas";
 std::atomic<rex::kernel::INotificationBroadcaster*> g_ach_notify{nullptr};  // set while the game waits
+std::atomic<int64_t> g_ach_last_draw_ms{0};  // last frame the achievements window drew
+
+// Tells the game the achievements screen (a "system UI" for the game) is closed. The SDK calls
+// OnClose only when Draw returns false, not when the overlay is hidden (B / Esc, F6), so this also
+// runs from the controller poll once the window has stopped drawing. Without it the game keeps
+// waiting for the system UI to close: its menus stop answering and "quit to title" does nothing.
+void EndAchievementsUI() {
+  if (auto* n = g_ach_notify.exchange(nullptr)) n->BroadcastNotification(0x9, 0);  // XN_SYS_UI closed
+}
 
 class AchievementsWindow final : public rex::ui::DialogBase {
  public:
   void OnShow() override { prev_ = 0xFFFF; prev_keys_ = 0xFF; confirm_reset_ = false; }
   bool Draw(ImGuiIO& io) override {
     g_last_draw_ms.store(NowMs());
+    g_ach_last_draw_ms.store(NowMs());
     const float ui = io.DisplaySize.y / 720.0f;
     ImFont* font = MenuFont();
     if (font) ImGui::PushFont(font, 19.0f * ui); else ImGui::PushFont(nullptr, 13.0f * ui * 1.5f);
@@ -919,9 +981,7 @@ class AchievementsWindow final : public rex::ui::DialogBase {
     ImGui::PopFont();
     return true;
   }
-  void OnClose() override {
-    if (auto* n = g_ach_notify.exchange(nullptr)) n->BroadcastNotification(0x9, 0);  // XN_SYS_UI closed
-  }
+  void OnClose() override { EndAchievementsUI(); }
 
  private:
   void HandleScroll() {
@@ -989,6 +1049,7 @@ void ShowAchievementsWindow() {
 constexpr rex::ui::OverlayConfig kOverlays[] = {
     {kTwneoMenuName, {rex::VirtualKey::kF1}, MakeMenu},
     {kAchName, {rex::VirtualKey::kF6}, MakeAchievements},
+    {kFpsName, {}, MakeFps},
 };
 
 // ---- Controller pass-through with menu shortcut and input blocking ----
@@ -1080,6 +1141,8 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
   rex::hid::PadState s = r ? r->state : rex::hid::PadState{};
   // Presses the port makes itself: A on the storage questions (any port, the one that pressed
   // START answers them), START through the intro (player 1).
+  // The achievements window was closed (it stopped drawing): tell the game, see EndAchievementsUI.
+  if (g_ach_notify.load() && NowMs() - g_ach_last_draw_ms.load() > 500) EndAchievementsUI();
   if (s.buttons & rex::hid::kPadStart) TwneoNoteStartPress();
   u16 autob = TwneoAutoButtons(g_skip_intro && !g_launcher_mode);
   if (user == 0) TwneoApplyCheats(g_cheat_unlock, g_cheat_invincible, g_cheat_lives, g_cheat_money, g_cheat_score);
@@ -1142,6 +1205,7 @@ u32 TwneoInputGetState(u32 user_index, u32 flags, u8* state) {
 // until it closes (the game waits for that, as for any Xbox guide screen).
 u32 TwneoShowAchievementsUI(u32 /*user_index*/) {
   auto* notify = &rex::kernel::GetCurrent().GetNotificationBroadcaster();
+  g_ach_last_draw_ms.store(NowMs());  // the window gets a moment to appear before it counts as closed
   g_ach_notify.store(notify);
   notify->BroadcastNotification(0x9, 1);  // XN_SYS_UI open
   ShowAchievementsWindow();
@@ -1159,6 +1223,7 @@ void TwneoMenuInit(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input) {
   LoadPrefs();
   auto r = ui.AddOverlays(kOverlays);
   std::fprintf(stderr, "[twneo] options menu %s\n", r ? "registered" : r.error().message.c_str());
+  if (r && g_show_fps) ShowFps(true);
 }
 
 // Started from RecompLauncher, the game plays at once: its settings are on the launcher's page.
