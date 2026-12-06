@@ -47,12 +47,17 @@ std::string SettingText(const char* name) {
 
 using GuestFunction = void (*)(PPCContext&, u8*);
 
-// The SDK's own VdSwap, exported by rexkernel. This file's __imp__VdSwap replaces it for the game.
+// The SDK's own VdSwap, exported by rexkernel (rexkernel.dll on Windows, librexkernel.so on Linux,
+// with a "rd" or "d" suffix in RelWithDebInfo and Debug builds of the SDK). This file's
+// __imp__VdSwap replaces it for the game.
 GuestFunction OriginalVdSwap() {
   static const GuestFunction fn = [] {
     static rex::platform::DynamicLibrary kernel;
     GuestFunction f = nullptr;
-    if (kernel.LoadNamed("rexkernel")) f = kernel.GetSymbol<GuestFunction>("__imp__VdSwap");
+    for (const char* name : {"rexkernel", "rexkernelrd", "rexkerneld"}) {
+      if (kernel.LoadNamed(name)) f = kernel.GetSymbol<GuestFunction>("__imp__VdSwap");
+      if (f) break;
+    }
     if (f) {
       REXLOG_CAT_INFO(::rex::log::gpu, "twneo: game speed lock ready");
     } else {
